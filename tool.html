@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<meta name="robots" content="noindex,nofollow">
+<title>しおりのどうぐばこ Ver.4.00</title>
+<script type="text/javascript">
+<!--
+/************************************************************************/
+/*  しおりのどうぐばこ Ver.4.00                                         */
+/*  Copyright (C)2011.3.30 by みなみせい (http://sei.sakuraweb.com/)    */
+/************************************************************************/
+var conf = {
+//----------------------------- 動作設定 --------------------------------
+      setmax: 5    // セット最大数
+   ,safemode: 0    // 互換モードを使用 (0=しない 1=する)
+,startMargin: 4    // セルの移動開始までの遊び範囲 (0=過去Verと同じ動作)
+ ,movStatMax: 5    // セル移動情報の最大表示数
+//-----------------------------------------------------------------------
+};
+
+var PREF_CEL   = "cel-";
+var PREF_CHECK = "check-";
+var PREF_NAME  = "name-";
+
+var ua = (document.getElementById && [].push) ? {
+/*@cc_on
+	IMGLD: !conf.safemode && (9 > @_jscript_version),
+@*/
+	fixup: function() {
+		var g = $("imgpeek");
+		if (conf.safemode || !(g && g.getContext)) return;
+		g = g.getContext("2d");
+
+		ua.getAlpha = function(el, x, y) {
+			try {
+				g.clearRect(0,0,1,1);
+				g.drawImage(el, x,y,1,1, 0,0,1,1);
+				return g.getImageData(0,0,1,1).data[3];
+			}
+			catch (ex) {
+				return 256;
+			}
+		};
+
+		if (ua.getAlpha($("imgpeek"), 0,0) & ~255) ua.getAlpha = null;
+	}
+} : null;
+
+var cels;
+var group;
+var mvcels;
+var leftp;
+var orgX;
+var orgY;
+var groupAllMode;
+
+var sets;
+var nowSetName;
+
+var mvcels_sv;  // セルのドラッグ前の mvcels を保存。移動の取消やキーイベントで使用
+var dlg;
+
+/*
+ *  その他の関数
+ */
+function $(nm)
+{
+	return document.getElementById(nm);
+}
+
+function getNo(el, nm)
+{
+	return parseInt(el.id.substr(nm.length), 10);
+}
+
+function parseInfo(str)
+{
+	var i, wk, arg = [];
+
+	wk = str.replace(/[\s\\<>"']/g, "").split(";");
+	for (i = 0; i < wk.length; i++) arg[i] = wk[i].replace(/:/, ",").split(",");
+	return arg;
+}
+
+function replaceTitle(setnm)
+{
+	var obj = document;
+
+	obj.title = obj.title.replace(/\s+\[.+/, "");
+	if (null != setnm.match(/(cel|snap)(\d+)/)) {
+		obj.title += " [セットNo." + RegExp.$2 + { cel:"(セル)", snap:"(スナップ)" }[RegExp.$1] + "]";
+	}
+}
+
+function putStatus(str)
+{
+	var el = $("status");
+	el.innerHTML = str;
+	el.style.visibility = (str) ? "visible" : "hidden";
+}
+
+/*
+ *  セルのオブジェクト
+ */
+function Cel(str)
+{
+	this.arg = [];
+	this.no;
+	this.ld;
+	this.el;
+
+	if (str) this.argStore(str);
+}
+
+Cel.prototype = {
+	argStore: function(str) {
+		var i, j, wk = parseInfo(str);
+		this.arg = [];
+
+		for (i = 0; i < wk.length; i++) {
+			for (j = 1; j < wk[i].length; j++) this.arg[wk[i][0] + j] = wk[i][j];
+		}
+
+		this.arg.click1 |= 0;
+	},
+
+	argToString: function() {
+		var a = this.arg;
+		return (
+			((a.src1)   ? ("src:"   + a.src1   + "; ") : "") +
+			((a.name1)  ? ("name:"  + a.name1  + "; ") : "") +
+			((a.click1) ? ("click:" + a.click1 + "; ") : "") +
+			((a.title1) ? ("title:" + a.title1 + "; ") : "")
+		).slice(0, -2);
+	},
+
+	getItemsByName: function() {
+		return (this.arg.name1 && $("group-on").checked) ? group[this.arg.name1].item : [this];
+	}
+};
+
+/*
+ *  グループ化セルのオブジェクト
+ */
+function Group()
+{
+	this.item = [];
+}
+
+/*
+ *  移動セルのオブジェクト
+ */
+function MoveCels(no)
+{
+	var i;
+
+	this.orgX = [];
+	this.orgY = [];
+	this.curNo = no;
+	this.mvfree;
+
+	if (groupAllMode) {
+		this.item = [];
+		for (i = 0; i < cels.length; i++) {
+			if ("visible" == cels[i].el.style.visibility) this.item.push(cels[i]);
+		}
+		groupAllMode = false;
+	}
+	else {
+		this.item = cels[no].getItemsByName();
+	}
+
+	with (this) {
+		for (i = 0; i < item.length; i++) {
+			orgX[i] = parseInt(item[i].el.style.left);
+			orgY[i] = parseInt(item[i].el.style.top);
+		}
+	}
+}
+
+MoveCels.prototype = new Group();
+
+(function(obj){
+	obj.startMargin = function(x, y) {  // 移動開始の遊び範囲を調べる
+		if (!this.mvfree) {
+			var range = conf.startMargin;
+			if ((range > Math.abs(x)) && (range > Math.abs(y))) return true;
+			this.mvfree = true;
+		}
+		return false;
+	};
+})(MoveCels.prototype);
+
+/*
+ *  メインメニュー処理
+ */
+var main = new function() {
+	var copySetName;
+
+	/*
+	 *  貼り付けデータの出力
+	 */
+	function putForm() {
+		var i, bf, putSet = function(nm) {
+			var i = 0, wk, ct, line;
+
+			do {
+				ct = 10;
+				line = "";
+
+				for (; (i < cels.length) && (0 < ct); i++, ct--) {
+					wk = sets[nm][i];
+					line += wk.x + "," + wk.y + ((wk.v) ? "" : ",*") + ";";
+				}
+
+				if (line) bf += '    setpos("' + line.slice(0, -1) + '");\n';
+			} while (i < cels.length);
+		};
+
+		/*** setChange() 書き出し ***/
+		bf = 'function setChange(no)\n{\n  switch (no) {\n';
+
+		for (i = 0; i < conf.setmax; i++) {
+			if (!(sets["cel" + i] || sets["snap" + i])) continue;
+			bf += '  case  ' + i + ':\n';
+
+			if (sets["cel" + i]) {
+				bf += '    startpos("cel"); // ■セットNo.' + i + '(セル)\n';
+				putSet("cel" + i);
+			}
+			if (sets["snap" + i]) {
+				bf += '    startpos("snap"); // ■セットNo.' + i + '(スナップ)\n';
+				putSet("snap" + i);
+			}
+			bf += '    break;\n';
+		}
+		bf += '  default:\n    break;\n  }\n}\n\n';
+
+		/*** cel() 書き出し ***/
+		for (i = 0; i < cels.length; i++) bf += 'cel("' + cels[i].argToString() + '");\n';
+
+		$("pasteform").value = bf;
+	}
+
+	/*
+	 *  セル情報の補正
+	 */
+	function adjustCelInfo() {
+		var i, nm, list;
+
+		/* グループ化セルのitem[0]以外でのclick指定は、item[0]へコピーしてから消去する */
+		for (nm in group) {
+			list = group[nm].item;
+
+			for (i = 1; i < list.length; i++) {
+				if (list[i].arg.click1) {
+					list[0].arg.click1 = list[i].arg.click1;
+					list[i].arg.click1 = null;
+				}
+			}
+		}
+	}
+
+	/*
+	 *  グループ化セルの位置関係が、全セット間で同一になるように補正する
+	 *  setnm … 基準にするセット
+	 */
+	function adjustOffset(setnm) {
+		var i, snm, gnm, setwk, grpwk;
+		var offsetX = [];
+		var offsetY = [];
+
+		/*** setnm のオフセット値算出 ***/
+		setwk = sets[setnm];
+
+		for (gnm in group) {
+			grpwk = group[gnm].item;
+
+			for (i = 1; i < grpwk.length; i++) {
+				offsetX[grpwk[i].no] = setwk[grpwk[i].no].x - setwk[grpwk[0].no].x;
+				offsetY[grpwk[i].no] = setwk[grpwk[i].no].y - setwk[grpwk[0].no].y;
+			}
+		}
+
+		/*** setnm 以外の全セットのオフセット値を setnm のオフセット値と同一にする ***/
+		for (snm in sets) {
+			if (snm == setnm) continue;
+			setwk = sets[snm];
+
+			for (gnm in group) {
+				grpwk = group[gnm].item;
+
+				for (i = 1; i < grpwk.length; i++) {
+					setwk[grpwk[i].no].x = setwk[grpwk[0].no].x + offsetX[grpwk[i].no];
+					setwk[grpwk[i].no].y = setwk[grpwk[0].no].y + offsetY[grpwk[i].no];
+				}
+			}
+		}
+	}
+
+	/*
+	 *  選択中のセット名を取得
+	 */
+	this.getSetName = function() {
+		var i, el = document.getElementsByName("setname");
+
+		for (i = 0; i < el.length; i++) {
+			if (el[i].checked) return el[i].value;
+		}
+	};
+
+	/*
+	 *  セットの編集
+	 */
+	this.editSet = function(mode) {
+		var i, wk, nm = this.getSetName();
+
+		if (!scan.exec()) return;
+
+		if ("del" == mode) {
+			sets[nm] = null;
+		}
+		else if ("copy" == mode) {
+			copySetName = nm;
+		}
+		else if ("paste" == mode) {
+			if (copySetName) {
+				wk = sets[copySetName];
+
+				if ((wk) && (sets[nm])) {  // セットが存在する時は、両方のセットで表示状態のセルのみにコピー
+					for (i = 0; i < wk.length; i++) {
+						if (sets[nm][i].v && wk[i].v) {
+							sets[nm][i].x = wk[i].x;
+							sets[nm][i].y = wk[i].y;
+						}
+					}
+				}
+				else {
+					sets[nm] = wk;
+				}
+			}
+		}
+
+		putForm();
+	};
+
+	/*
+	 *  セットの新規作成
+	 */
+	this.createSet = function(name, mode) {
+		var i, nm;
+
+		sets[name] = [];
+		for (i = 0; i < cels.length; i++) sets[name][i] = { x:0, y:0, v:true, l:false };
+
+		if ("DontFix" != mode) {  // 新規作成するセットのグループ化セルの位置関係を補正する
+			for (nm in sets) {
+				if (nm == name) continue;
+				adjustOffset(nm);
+				break;
+			}
+		}
+	};
+
+	/*
+	 *  編集モード開始／終了
+	 */
+	this.beginEdit = function() {
+		if (!edit.refresh()) return;
+		edit.cel.clearClip();
+
+		$("setmenu").style.visibility = "hidden";
+		$("mainmenu").style.visibility = "hidden";
+		$("celsbody").style.display = "block";
+
+		nowSetName = this.getSetName();
+		if (!sets[nowSetName]) this.createSet(nowSetName);
+		edit.load(nowSetName);
+		panel.refresh();
+
+		replaceTitle(nowSetName);
+		key.bind(key.edit);
+	};
+
+	this.endEdit = function() {
+		panel.off();
+		edit.save(nowSetName);
+		adjustCelInfo();
+		adjustOffset(nowSetName);
+		putForm();
+
+		for (var i = 0; i < cels.length; i++) cels[i].el.style.visibility = "hidden";
+		leftp.scrollLeft = 0;
+		leftp.scrollTop  = 0;
+		putStatus("");
+		replaceTitle("");
+
+		$("celsbody").style.display = "none";
+		$("mainmenu").style.visibility = "visible";
+		key.bind(key.free);
+	};
+};
+
+/*
+ *  編集モード処理
+ */
+var edit = {
+	/*
+	 *  セル関係のオブジェクトとHTML要素の生成
+	 *  mode … true: HTML要素の生成のみ
+	 */
+	refresh: function(mode) {
+		var i, o, a, nm, bf = "";
+
+		if (!mode) {
+			if (!scan.exec()) return false;
+		}
+
+		for (i = 0; i < cels.length; i++) {
+			o = cels[i];
+			a = o.arg;
+			o.no = i;
+
+			if (nm = a.name1) {
+				if (!group[nm]) group[nm] = new Group();
+				group[nm].item.push(o);
+			}
+
+			if (ua.IMGLD && /\.png$/i.test(a.src1)) {
+				o.ld = true;
+				bf += '<span id="' + PREF_CEL + i +
+					'" style="position:absolute; visibility:hidden; left:0; top:0; filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=\'' + a.src1 +
+					'\')" title="' + ((a.title1) ? a.title1 : "") + '"><span style="visibility:hidden">CelNo.' + i + '<\/span><\/span>\n';
+			}
+			else {
+				o.ld = false;
+				bf += '<img src="' + a.src1 +
+					'" style="position:absolute; visibility:hidden; top:0; left:0" id="' + PREF_CEL + i +
+					'" alt="CelNo.' + i + '" title="' + ((a.title1) ? a.title1 : "") + '">\n';
+			}
+		}
+
+		$("celsbody").innerHTML = bf;
+
+		for (i = 0; i < cels.length; i++) {
+			o = cels[i];
+			o.el = $(PREF_CEL + i);
+			o.el.onmousedown = mouseDown;
+			if (o.ld) o.el.onfilterchange = filterChg;
+		}
+
+		return true;
+	},
+
+	/*
+	 *  セル表示状態の保存／読込
+	 */
+	save: function(nm) {
+		for (var i = 0; i < cels.length; i++) {
+			sets[nm][i].x = parseInt(cels[i].el.style.left);
+			sets[nm][i].y = parseInt(cels[i].el.style.top);
+			sets[nm][i].v = ("visible" == cels[i].el.style.visibility);
+		}
+	},
+
+	load: function(nm) {
+		for (var i = 0; i < cels.length; i++) {
+			cels[i].el.style.left = sets[nm][i].x + "px";
+			cels[i].el.style.top  = sets[nm][i].y + "px";
+			cels[i].el.style.visibility = (sets[nm][i].v) ? "visible" : "hidden";
+		}
+	},
+
+	/*
+	 *  その他の編集処理
+	 */
+	unlock: function() {
+		for (var i = 0; i < cels.length; i++) sets[nowSetName][i].l = false;
+		this.save(nowSetName);
+		panel.refresh();
+	},
+
+	rewind: function() {
+		main.beginEdit();
+	},
+
+	moveUndo: function() {
+		if (!mvcels_sv) return;
+
+		for (var i = 0; i < mvcels_sv.item.length; i++) {
+			mvcels_sv.item[i].el.style.left = mvcels_sv.orgX[i] + "px";
+			mvcels_sv.item[i].el.style.top  = mvcels_sv.orgY[i] + "px";
+		}
+	}
+};
+
+/*
+ *  セル編集処理
+ */
+edit.cel = new function() {
+	var clip;
+
+	function del(no) {
+		cels.splice(no, 1);
+		for (var nm in sets) sets[nm].splice(no, 1);
+	}
+
+	function add(no, data) {
+		cels.splice(no, 0, data.cel);
+		for (var nm in sets) sets[nm].splice(no, 0, data[nm]);
+	}
+
+	function copy(no) {
+		var nm, s, d = [];
+
+		d.cel = new Cel(cels[no].argToString());
+
+		for (nm in sets) {
+			s = sets[nm][no];
+			d[nm] = { x:s.x, y:s.y, v:s.v, l:s.l };
+		}
+		return d;
+	}
+
+	function creat(str) {
+		var nm, data = [];
+
+		data.cel = new Cel(str);
+		for (nm in sets) data[nm] = { x:0, y:0, v:true, l:false };
+		return data;
+	}
+
+	function editproc(func) {
+		return function() {
+			edit.save(nowSetName);
+			func.apply(this, arguments);
+
+			group = null;
+			group = [];
+			edit.refresh(true);
+
+			edit.load(nowSetName);
+			panel.refresh();
+		};
+	}
+
+	this.clearClip = function() {
+		clip = null;
+	};
+
+	this.modify = editproc(function(no, str){
+		cels[no].argStore(str);
+	});
+
+	this.create = editproc(function(no, list) {
+		for (var i = list.length -1; i >= 0; i--) add(no, creat(list[i]));
+	});
+
+	this.cut = editproc(function(no) {
+		clip = copy(no);
+		del(no);
+	});
+
+	this.copy = editproc(function(no) {
+		clip = copy(no);
+	});
+
+	this.paste = editproc(function(no) {
+		if (!clip) return;
+		add(no, clip);
+		this.clearClip();
+	});
+};
+
+/*
+ *  貼り付けデータの取り込み
+ */
+var scan = new function() {
+	var setNo, setName, posNo;
+
+	/*
+	 *  貼り付けデータの正規化
+	 */
+	function adjustForm() {
+		var i, bf, list, obj = $("pasteform");
+
+		/* 通常の貼り付けデータではない場合、ファイル名を抽出して貼り付けデータを生成する */
+		if (-1 == obj.value.indexOf("setChange(")) {
+			list = obj.value.match(/(http:)*[\w\-\/\.~]+?\.(jpg|gif|png)/ig) || [];
+
+			bf = "function setChange(){}\n";
+			for (i = 0; i < list.length; i++) bf += 'cel("src:' + list[i] + '");\n';
+
+			obj.value = bf;
+		}
+	}
+
+	/*
+	 *  貼り付けデータから呼び出される取り込み用関数
+	 */
+	function cel(str) {
+		cels.push(new Cel(str));
+	}
+
+	function startpos(mode) {
+		posNo   = 0;
+		setName = mode + setNo;
+		main.createSet(setName, "DontFix");
+	}
+
+	function setpos(str) {
+		var i, obj, arg = parseInfo(str);
+
+		for (i = 0; i < arg.length; i++, posNo++) {
+			if (cels.length <= posNo) break;
+
+			obj = sets[setName][posNo];
+			obj.x = arg[i][0] | 0;
+			obj.y = arg[i][1] | 0;
+			obj.v = ("*" != arg[i][2]);
+			obj.l = ("*" == arg[i][2]);
+		}
+	}
+
+	/*
+	 *  取り込みの実行
+	 */
+	this.exec = function() {
+		cels	= null;
+		group	= null;
+		sets	= null;
+		cels	= [];
+		group	= [];
+		sets	= [];
+
+		adjustForm();
+
+		try {
+			eval($("pasteform").value +
+				'\nfor (setNo = 0; setNo < conf.setmax; setNo++) setChange(setNo);\n');
+		}
+		catch (ex) {
+			alert("貼り付けデータに誤りがあるため実行できません。\nデータが正しいかをご確認ください。");
+			return false;
+		}
+
+		return true;
+	};
+};
+
+/*
+ *  編集パネルの処理
+ */
+var panel = {
+	dragStyle: "",
+	dragNo: -1,
+	dropNo: -1,
+	openNo: -1,
+
+	/*
+	 *  checkbox操作
+	 */
+	updateChk: function(no) {  // checkboxをセルの表示に反映
+		cels[no].el.style.visibility = (this.getChk(no)) ? "visible" : "hidden";
+	},
+
+	getChk: function(no) {  // checkboxの取得
+		return $(PREF_CHECK + no).checked;
+	},
+
+	setChk: function(no, check) {  // checkboxの設定
+		var el = $(PREF_CHECK + no);
+		if (!el.disabled) el.checked = check;
+	},
+
+	setChkAll: function(mode) {  // 全checkboxの設定
+		var i, ld = this.getChk, st = this.setChk, f = {
+			 on: function(n){ st(n, true); },
+			off: function(n){ st(n, false); },
+			rev: function(n){ st(n, !ld(n)); }
+		}[mode];
+
+		for (i = 0; i < cels.length; i++) {
+			f(i);
+			this.updateChk(i);
+		}
+	},
+
+	/*
+	 *  外部からの通知
+	 */
+	state: function(mode) {
+		var i, no;
+
+		if ("moveStart" == mode) {
+			if (mvcels_sv) {
+				for (i = 0; i < mvcels_sv.item.length; i++) $(PREF_NAME + mvcels_sv.item[i].no).className = "item-name";
+			}
+			mvcels_sv = mvcels;
+
+			for (i = 0; i < mvcels_sv.item.length; i++) {
+				no = mvcels_sv.item[i].no;
+				$(PREF_NAME + no).className = "item-name " + ((mvcels_sv.curNo == no) ? "item-mov" : "item-mov-sub");
+			}
+		}
+		else if ("moveEnd" == mode) {
+			for (i = 0; i < mvcels_sv.item.length; i++) {
+				no = mvcels_sv.item[i].no;
+				$(PREF_NAME + no).className = "item-name " + ((mvcels_sv.curNo == no) ? "item-cur" : "item-cur-sub");
+			}
+		}
+	},
+
+	/*
+	 *  パネルのON/OFF/再構築
+	 */
+	refresh: function() {  // ON & 再構築
+		var i, bf, el;
+
+		mvcels_sv = null;
+		dlg.all.close();
+
+		if (cels.length) {
+			bf = '<table>\n';
+			for (i = 0; i < cels.length; i++) {
+				bf += '<tr>';
+
+				bf += '<td class="item-chk"><input type="checkbox"' +
+					((sets[nowSetName][i].l) ? " disabled" : "") +
+					((sets[nowSetName][i].v) ? " checked"  : "") +
+					' id="' + PREF_CHECK + i + '"><\/td>';
+
+				bf += '<td class="item-name" id="' + PREF_NAME + i + '">' + i +
+					((cels[i].arg.name1) ? (": " + cels[i].arg.name1) : "") + '<\/td>';
+
+				bf += '<\/tr>\n';
+			}
+			bf += '<\/table>\n';
+
+			$("panelitem").innerHTML = bf;
+
+			for (i = 0; i < cels.length; i++) {
+				$(PREF_CHECK + i).onclick = panelChecked;
+				el = $(PREF_NAME + i);
+				el.onmousedown = panelMouseDown;
+				el.onmousemove = panelMouseMove;
+				el.ondragenter = panelDragEnter;
+				el.ondragover  = panelDragOver;
+				el.ondragleave = panelDragLeave;
+				el.ondrop      = panelDrop;
+			}
+		}
+		else {
+			$("panelitem").innerHTML = '<p id="' + PREF_NAME + '0">≪セルがありません≫<br><br>ここをクリックしてセルを新規作成してください。' +
+				((window.File) ? "<br>画像ファイルをドラッグすることも可能です。" : "") + '<\/p>';
+
+			el = $(PREF_NAME + 0);
+			el.onclick = function(e){ dlg.cel.open('create', 0); };
+			el.ondragenter = panelDragEnter;
+			el.ondragover  = panelDragOver;
+			el.ondragleave = panelDragLeave;
+			el.ondrop      = panelDrop;
+		}
+
+		$("panel").style.visibility = "visible";
+	},
+
+	off: function() {
+		var el = $("panel");
+
+		dlg.all.close();
+		$("group-on").click();  // 非表示後にclick()するとイベントが発生しないブラウザがあるので先にclick()する
+
+		el.scrollLeft = 0;
+		el.scrollTop  = 0;
+		el.style.visibility = "hidden";
+	}
+};
+
+/*
+ *  編集パネルのイベント
+ */
+
+/***** リスト操作 *****/
+
+function panelChecked(e)  // checkboxクリック
+{
+	var i, chk = this.checked, list = cels[getNo(this, PREF_CHECK)].getItemsByName();
+
+	for (i = 0; i < list.length; i++) {
+		panel.setChk(list[i].no, chk);
+		panel.updateChk(list[i].no);
+	}
+}
+
+function panelMouseDown(e)  // 項目押下開始
+{
+	with (panel) {
+		if (0 <= openNo) return;
+		dragNo = dropNo = getNo(this, PREF_NAME);
+		dragStyle = $(PREF_NAME + dragNo).className;
+		$(PREF_NAME + dragNo).className = "item-name item-focus";
+	}
+	return false;
+}
+
+function panelMouseMove(e)  // 項目ドラッグ
+{
+	with (panel) {
+		if (-1 == dragNo) return;
+		$("panel").style.cursor = "move";
+		$(PREF_NAME + dropNo).style.border = "none";
+
+		var no = getNo(this, PREF_NAME);
+		if (dragNo > no) $(PREF_NAME + no).style.borderTop    = "3px solid red";
+		if (dragNo < no) $(PREF_NAME + no).style.borderBottom = "3px solid red";
+		dropNo = no;
+	}
+}
+
+function panelMouseUp(e)  // 項目押下終了
+{
+	with (panel) {
+		if (-1 == dragNo) return;
+		$("panel").style.cursor = "default";
+
+		if (dragNo == dropNo) {
+			openNo = dragNo;
+			dlg.edit.open(e || event);
+		}
+		else {
+			edit.cel.cut(dragNo);
+			edit.cel.paste(dropNo);
+		}
+
+		dragNo = dropNo = -1;
+	}
+}
+
+/***** ファイルドラッグ *****/
+
+function panelDragEnter(e)
+{
+	if (window.File && (-1 == panel.openNo)) this.style.borderTop = "3px solid lime";
+	return false;
+}
+
+function panelDragOver(e)
+{
+	return false;
+}
+
+function panelDragLeave(e)
+{
+	this.style.border = "none";
+}
+
+function panelDrop(e)
+{
+	var i, files, list = [];
+
+	if (!e) return false;
+
+	if (-1 == panel.openNo) {
+		files = e.dataTransfer.files || [];
+
+		for (i = 0; i < files.length; i++) {
+			if (/^image\//i.test(files[i].type)) list.push("src:" + files[i].name);
+		}
+
+		if (list) edit.cel.create(getNo(this, PREF_NAME), list);
+	}
+
+	this.style.border = "none";
+	return false;
+}
+
+/***** グループ化が有効になった場合 *****/
+
+function panelGroupEnabled()
+{
+	var i, wk, nm, flag;
+
+	for (nm in group) {  // 全てのグループ化セルの表示状態を調べる
+		wk = group[nm].item;
+
+		flag = false;
+		for (i = 0; i < wk.length; i++) {
+			if (panel.getChk(wk[i].no)) {
+				flag = true;
+				break;
+			}
+		}
+
+		if (flag) {  // 表示セルが１つ以上ある場合は全て表示
+			for (i = 0; i < wk.length; i++) panel.setChk(wk[i].no, true);
+		}
+	}
+
+	for (i = 0; i < cels.length; i++) panel.updateChk(i);
+}
+
+/*
+ *  ダイアログオブジェクト
+ */
+function Dialog(nm, parent)
+{
+	if (nm) this.el = $(nm);
+	if (parent) parent.child.push(this);
+
+	this.child = [];
+	this.closed = true;
+	this.onopen = this.onclose = function(){};
+
+	this.open = (this.el) ? function() {
+		this.el.style.visibility = "visible";
+		this.closed = false;
+		this.onopen.apply(this, arguments);
+	} : function(){};
+
+	this.close = function(msg) {
+		for (var i = 0; i < this.child.length; i++) this.child[i].close("dest");
+		if (this.closed) return;
+
+		this.el.style.visibility = "hidden";
+		this.closed = true;
+		this.onclose.call(this, msg);
+	};
+}
+
+/*
+ *  ダイアログの処理
+ */
+function defineDialog()
+{
+	dlg = [];
+	dlg.all  = new Dialog();
+	dlg.tool = new Dialog("tooldlg", dlg.all);
+	dlg.edit = new Dialog("editdlg", dlg.all);
+	dlg.cel  = new Dialog("celdlg",  dlg.edit);
+	dlg.name = new Dialog("namedlg", dlg.cel);
+
+	/*
+	 *  モーダル化
+	 */
+	dlg.modalize = function(mode) {
+		$("overlay").style.visibility = (mode) ? "visible" : "hidden";
+	};
+
+	/*
+	 *  ツールメニュー
+	 */
+	dlg.tool.groupAll = function() {
+		dlg.all.close();
+		groupAllMode = true;
+	};
+
+	dlg.tool.rewind = function() {
+		dlg.all.close();
+		if (confirm("編集前の状態に戻しても良いですか？")) edit.rewind();
+	};
+
+	/*
+	 *  セル編集メニュー
+	 */
+	dlg.edit.onopen = function(e) {
+		this.el.style.top = e.clientY + $("panel").scrollTop - this.el.offsetHeight - 16 + "px";
+	};
+
+	dlg.edit.onclose = function() {
+		with (panel) {
+			if (0 <= openNo) {
+				$(PREF_NAME + openNo).className = dragStyle;
+				openNo = -1;
+			}
+		}
+	};
+
+	/*
+	 *  セル情報入力
+	 */
+	dlg.cel.onopen = function(mode, no) {
+		var a = ("modify" == mode) ? cels[no].arg : [];
+		this.mode = mode;
+		this.no = no;
+
+		$("celdlg-src").value   = a.src1   || "";
+		$("celdlg-name").value  = a.name1  || "";
+		$("celdlg-click").value = a.click1 || "";
+		$("celdlg-title").value = a.title1 || "";
+
+		dlg.modalize(true);
+		key.bind(key.celdlg);
+
+		setTimeout(function(){ $("celdlg-src").focus(); } ,1);  // Opera 11でショートカットキーの文字が挿入されるので遅延実行する
+	};
+
+	dlg.cel.onclose = function(msg) {
+		var wk, str = (
+			((wk = $("celdlg-src").value)   ? ("src:"   + wk + "; ") : "") +
+			((wk = $("celdlg-name").value)  ? ("name:"  + wk + "; ") : "") +
+			((wk = $("celdlg-click").value) ? ("click:" + wk + "; ") : "") +
+			((wk = $("celdlg-title").value) ? ("title:" + wk + "; ") : "")
+		).slice(0, -2);
+
+		if (("ok" == msg) && ("create" == this.mode)) {
+			edit.cel.create(this.no, [str]);
+		}
+		else if (("ok" == msg) && ("modify" == this.mode)) {
+			edit.cel.modify(this.no, str);
+		}
+		else {
+			dlg.all.close();
+		}
+
+		dlg.modalize(false);
+		key.bind(key.edit);
+	};
+
+	dlg.cel.getfn = function(str) {
+		if (str.match(/^(.*[\/\\])?(.+\.(?:jpg|gif|png))$/i)) $('celdlg-src').value = RegExp.$2;
+	};
+
+	/*
+	 *  グループ名リスト
+	 */
+	dlg.name.onopen = function() {
+		var i, bf, list = [];
+
+		for (i in group) list.push(i);
+		list = list.sort();
+
+		bf  = '<select size="12">\n';
+		bf += '<option selected value="">===== リセット =====<\/option>\n';
+
+		for (i = 0; i < list.length; i++) bf += '<option value="' + list[i] + '">' + list[i] + '<\/option>\n';
+
+		bf += '<\/select>\n';
+
+		$("namedlg-list").innerHTML = bf;
+		key.bind(key.namedlg);
+	};
+
+	dlg.name.onclose = function(msg) {
+		var el = $("namedlg-list").firstChild;
+
+		if ("ok" == msg) $("celdlg-name").value = el.options[el.selectedIndex].value;
+		key.bind(key.celdlg);
+	};
+}
+
+/*
+ *  キーイベント
+ */
+var key = {
+	entry: function(){ return true; },
+
+	bind: function(func){
+		key.entry = func;
+	},
+
+	watch: function(e) {
+		var kc = (e) ? e.which : event.keyCode;
+		return key.entry(e, String.fromCharCode(kc), kc);
+	}
+};
+
+key.free = function(){ return true; };
+
+key.edit = function(e, c, kc) {
+	function nudge() {
+		for (var i = 0; i < mvcels_sv.item.length; i++) {
+			mvcels_sv.item[i].el.style.left = parseInt(mvcels_sv.item[i].el.style.left) + [-1, 0, 1, 0][kc - 0x25] + "px";
+			mvcels_sv.item[i].el.style.top  = parseInt(mvcels_sv.item[i].el.style.top)  + [0, -1, 0, 1][kc - 0x25] + "px";
+		}
+	}
+
+	if (mvcels) return true;  // セルのドラッグ中は無効化する
+
+	if ('A' == c) panel.setChkAll('on');
+	else if ('S' == c) panel.setChkAll('off');
+	else if ('D' == c) panel.setChkAll('rev');
+	else if ('G' == c) document.getElementsByName("celGroup")[($("group-on").checked) ? 1 : 0].click();
+
+	else if (!mvcels_sv) return true;
+	else if ((0x25 <= kc) && (kc <= 0x28)) nudge();
+	else if ('Z' == c) edit.moveUndo();
+	else if ('B' == c) $(PREF_CHECK + mvcels_sv.curNo).click();
+	else if ('M' == c) dlg.cel.open('modify', mvcels_sv.curNo);
+	else if ('N' == c) dlg.cel.open('create', mvcels_sv.curNo +1);
+	else if ('X' == c) edit.cel.cut(mvcels_sv.curNo);
+	else if ('C' == c) edit.cel.copy(mvcels_sv.curNo);
+	else if ('V' == c) edit.cel.paste(mvcels_sv.curNo +1);
+	else return true;
+
+	return false;
+};
+
+key.celdlg = function(e, c, kc) {
+	function enter() {
+		var el = (e) ? e.target : event.srcElement;
+		var flag = !!el.id.match(/^celdlg\-(?:src|name|click|title)$/);
+
+		if (flag) {
+			el.blur();
+			dlg.cel.close("ok");
+		}
+		return !flag;
+	}
+
+	if (0x1B == kc) dlg.cel.close();  // Esc
+	else if (0x0D == kc) return enter();  // Enter
+	else return true;
+
+	return false;
+};
+
+key.namedlg = function(e, c, kc) {
+	if (0x1B == kc) dlg.name.close();  // Esc
+	else return true;
+
+	return false;
+};
+
+/*
+ *  セルの移動イベント
+ */
+function pickCel(no)
+{
+	var el, x, y;
+
+	if (ua.getAlpha) {
+		for (; no >= 0; no--) {
+			el = cels[no].el;
+			x = parseInt(el.style.left);
+			y = parseInt(el.style.top);
+
+			if (("visible" == el.style.visibility)
+			&& (x <= orgX) && (orgX < x + el.offsetWidth)
+			&& (y <= orgY) && (orgY < y + el.offsetHeight)
+			&& (1 <= ua.getAlpha(el, orgX - x, orgY - y))) break;
+		}
+	}
+
+	return no;
+}
+
+function putMoveStatus()
+{
+	var i, wk, no, len, flag, str = "";
+
+	if (conf.movStatMax < (len = mvcels.item.length)) {
+		len = conf.movStatMax;
+		flag = true;
+	}
+
+	for (i = 0; i < len; i++) {
+		no = mvcels.item[i].no;
+		wk = "No." + no + "(" +
+			parseInt(mvcels.item[i].el.style.left) + "," +
+			parseInt(mvcels.item[i].el.style.top) + ")";
+
+		if (mvcels.curNo == no) wk = '<em class="cur">' + wk + '<\/em>';
+		str += wk + '&nbsp;&nbsp;';
+	}
+
+	str += (flag) ? "and more..." : "[" +
+		cels[mvcels.curNo].argToString().replace(/(?:^|\s)(\w+?:)/g, ' <em class="key">$1<\/em>') + " ]";
+
+	putStatus(str);
+}
+
+function mouseDown(e)
+{
+	var no;
+
+	if (!e) e = event;
+	orgX = e.clientX + leftp.scrollLeft;
+	orgY = e.clientY + leftp.scrollTop;
+
+	if (0 <= (no = pickCel(getNo(this, PREF_CEL)))) {
+		mvcels = new MoveCels(no);
+		panel.state("moveStart");
+	}
+
+	return false;
+}
+
+function mouseMove(e)
+{
+	var i, x, y;
+
+	if (!mvcels) return;
+
+	if (!e) e = event;
+	x = e.clientX + leftp.scrollLeft - orgX;
+	y = e.clientY + leftp.scrollTop  - orgY;
+
+	if (mvcels.startMargin(x, y)) x = y = 0;
+
+	for (i = 0; i < mvcels.item.length; i++) {
+		mvcels.item[i].el.style.left = mvcels.orgX[i] + x + "px";
+		mvcels.item[i].el.style.top  = mvcels.orgY[i] + y + "px";
+	}
+
+	return false;
+}
+
+function mouseUp(e)
+{
+	if (!mvcels) return;
+
+	panel.state("moveEnd");
+	putMoveStatus();
+	mvcels = null;
+}
+
+function filterChg()  // IE8以下のPNG画像読み込み失敗時の代替表示イベント
+{
+	if (!this.filters[0].src) this.firstChild.style.visibility = "visible";
+}
+
+/*
+ *  レイアウトの調整
+ */
+function adjustLayout()
+{
+	var w, h, lpW, stW, stY;
+	var lp = leftp, st = $("status"), pn = $("panel"), ov = $("overlay");
+
+	if (isNaN(w = window.innerWidth))  w = (document.documentElement.clientWidth  || document.body.clientWidth);
+	if (isNaN(h = window.innerHeight)) h = (document.documentElement.clientHeight || document.body.clientHeight);
+	if (!(w && h)) return;  // IE7で稀に w, h が0の場合がある
+
+	/*
+	 *  長さと位置の算出 (IE7標準モードで clientWidth/Height が
+	 *  width/height 設定直後に取得できないので代替法で算出)
+	 */
+	lpW = w - pn.offsetWidth;
+	stW = lpW - (lp.offsetWidth - lp.clientWidth) - 8;  // #status の横padding分を減算
+	stY = lp.offsetHeight - lp.clientHeight;
+
+	/*
+	 *  長さと位置の設定 (IE6のためにheightも設定)
+	 */
+	lp.style.width  = lpW + "px";
+	lp.style.height = h + "px";
+	st.style.bottom = stY + "px";
+	st.style.width  = stW + "px";
+	pn.style.height = h + "px";
+	ov.style.width  = w + "px";
+	ov.style.height = h + "px";
+}
+
+/*
+ *  スタートアップ
+ */
+window.onload = function(e)
+{
+	var pn = $("panel"), d = document.documentElement;
+
+	if (!ua) {
+		alert("このブラウザは非対応のため、しおりのどうぐばこを利用できません。");
+		return;
+	}
+
+	ua.fixup();
+	defineDialog();
+	leftp = $("leftpane");
+
+	document.onkeydown = key.watch;
+	document.onmousemove = mouseMove;
+	document.onmouseup = mouseUp;
+	pn.onmouseup = panelMouseUp;
+
+	/* 範囲選択とファイルドロップでのページ移動を無効化 */
+	pn.onselectstart = d.ondragenter = d.ondragover = d.ondrop = function(e) { return false; };
+
+	window.onresize = adjustLayout;
+	adjustLayout();
+}
+//-->
+</script>
+<style type="text/css">
+<!--
+/*
+ *  共通スタイル
+ */
+* {
+	font-size:12px;
+	line-height:120%;
+}
+
+html, body {
+	overflow:hidden;
+}
+
+body {
+	color:#555555;
+	background:#FFFFFF;
+}
+
+h1 {
+	color:#7799CC;
+	background:#EAF1FF;
+	font-size:16px;
+	padding:8px 16px;
+	border:1px solid #C6D7EF;
+}
+
+h2 {
+	color:#FFFFFF;
+	background:#97ACD5;
+	padding:3px;
+	margin:1em 0;
+}
+
+p {
+	margin:1em 0;
+}
+
+em {
+	font-style:normal;
+	font-weight:bold;
+}
+
+/*
+ *  左ペイン(メインメニュー)
+ */
+#leftpane {
+	position:absolute;
+	left:0;
+	top:0;
+	width:924px;
+	height:100%;
+	overflow:scroll;
+}
+
+#mainmenu {
+	background:#FFFFFF;
+	margin:16px 24px;
+	zoom:1;  /* IE7: #leftpane.clientWidth が0になるのを防止 */
+}
+
+#mainmenu table {
+	border:1px solid #999999;
+	border-collapse:collapse;
+}
+
+#mainmenu th, #mainmenu td {
+	text-align:center;
+	white-space:nowrap;
+	border:1px solid #999999;
+	padding:4px;
+}
+
+#mainmenu th {
+	background:#DDDDDD;
+}
+
+#pasteform {
+	width:100%;
+}
+
+#setmenu {
+	visibility:hidden;
+}
+
+#beginedit {
+	border-top:1px solid #CCCCCC;
+	padding-top:8px;
+}
+
+/*
+ *  左ペイン(編集画面)
+ */
+#celsbody img, #celsbody span {
+	cursor:pointer;
+}
+
+#status {
+	color:#333333;
+	background:#E6EAF2;
+	font-size:12px;
+	white-space:nowrap;
+	width:900px;
+	height:16px;
+	overflow:hidden;
+	padding:2px 0 2px 8px;
+	border-top:1px solid #D6DAE2;
+	position:absolute;
+	left:0;
+	bottom:16px;
+	z-index:1;
+	visibility:hidden;
+	filter:alpha(opacity=80);
+	opacity:0.8;
+}
+
+#status .key {
+	color:#00AAAA;
+}
+
+/*
+ *  右ペイン(編集パネル)
+ */
+#panel {
+	background:#B2C0DE;
+	padding:0 4px;
+	visibility:hidden;
+	cursor:default;
+	-moz-user-select:none;
+	-webkit-user-select:none;
+	user-select:none;
+	position:absolute;
+	right:0;
+	top:0;
+	z-index:1;
+	overflow:scroll;
+	overflow-x:auto;
+	width:150px;
+	height:100%;
+}
+
+html>body #panel {  /* IE7: position:absoluteでパネルが消えるためfixedにする */
+	*position:fixed;
+}
+
+#panel h2 {
+	color:#FFFFFF;
+	background:none;
+	padding:0;
+	margin:10px 0 2px 0;
+}
+
+#panelitem table, #panel p {
+	background:#FFFFFF;
+	max-width:100%;
+	padding:2px;
+	margin:0;
+	border-top:   1px solid #8191AC;
+	border-right: 1px solid #DAE6F3;
+	border-bottom:1px solid #DAE6F3;
+	border-left:  1px solid #8191AC;
+}
+
+#panelitem td {
+	padding:0;
+}
+
+.item-name {
+	color:#000000;
+	background:#FFFFFF;
+	width:100%;
+}
+
+.item-mov {
+	color:#FFFFFF;
+	background:#FF719F;
+}
+
+.item-mov-sub {
+	color:#FFFFFF;
+	background:#6397F5;
+}
+
+.item-cur {
+	background:#FFE0F0;
+}
+
+.item-cur-sub {
+	background:#E0F0FF;
+}
+
+.item-focus {
+	color:#FFFFFF;
+	background:#55BB55;
+}
+
+.button {
+	width:100%;
+	_width:128px;  /* IE6 */
+	margin:1px 0;
+}
+
+/*
+ *  ポップアップダイアログ
+ */
+#overlay {
+	background:#001025;
+	position:absolute;
+	left:0;
+	top:0;
+	z-index:3;
+	width:100%;
+	height:100%;
+	visibility:hidden;
+	filter:alpha(opacity=15);
+	opacity:0.15;
+}
+
+.dialog {
+	color:#666666;
+	background:#EAEBEE;
+	font-size:14px;
+	line-height:100%;
+	padding:0 12px;
+	border-top:   2px solid #FFFFFF;
+	border-right: 2px solid #93939E;
+	border-bottom:2px solid #93939E;
+	border-left:  2px solid #FFFFFF;
+	overflow:hidden;
+	position:absolute;
+	left:50%;
+	top:50%;
+	z-index:4;
+	visibility:hidden;
+}
+
+.dialog .caption {
+	color:#FFFFFF;
+	background:#A4A7AE;
+	font-weight:bold;
+	font-size:14px;
+	padding:4px 12px;
+	margin:0 -12px;
+}
+
+.dialog .nav-bottom {
+	text-align:center;
+}
+
+.dialog .nav-bottom input {
+	width:80px;
+	margin:0 4px;
+}
+
+.dialog input[type="text"] {
+	height:16px;
+}
+
+#tooldlg, #editdlg {
+	background:#FFFFFF;
+	width:108px;
+	padding:8px;
+	border:1px solid #555555;
+	position:absolute;
+	left:8px;
+	top:75px;
+	z-index:2;
+	visibility:hidden;
+}
+
+#celdlg {
+	width:500px;
+	height:200px;
+	margin:-100px 0 0 -250px;
+}
+
+#celdlg dt {
+	font-size:14px;
+	width:90px;
+	clear:both;
+	float:left;
+	padding:4px 0 0 0;
+	margin:0 0 8px 0;
+	cursor:default;
+}
+
+#celdlg dl {
+	margin:1em auto;
+}
+
+#celdlg dd {
+	margin:0 0 8px 0;
+}
+
+#celdlg-src {
+	width:280px;
+	margin-right:5px;
+}
+
+#celdlg-src-file {
+	position:absolute;
+	width:55px;
+	height:20px;
+	overflow:hidden;
+}
+
+#celdlg-src-file1, #celdlg-src-file2 {
+	position:absolute;
+	left:0;
+	top:0;
+	width:100%;
+	height:100%;
+}
+
+#celdlg-src-file2 {
+	filter:alpha(opacity=0);
+	opacity:0;
+}
+
+#celdlg-title {
+	width:350px;
+}
+
+#namedlg {
+	width:200px;
+	height:330px;
+	margin:-165px 0 0 -100px;
+}
+
+#namedlg select {
+	width:100%;
+	height:240px;
+}
+-->
+</style>
+</head>
+<body>
+<!--===== 左ペイン =====-->
+
+<div id="leftpane">
+<div id="mainmenu">
+<h1>しおりのどうぐばこ メインメニュー</h1>
+
+<h2>■ 貼り付けフォーム</h2>
+
+<p>着せ替えゲームを作成するには、このフォームのデータを全てコピーして、テンプレートファイルに貼り付けてください。<br>
+作成後に再編集する場合は、テンプレートファイルに貼り付けたデータを全てコピーして、このフォームに貼り付けてください。<br>
+貼り付けデータ以外のテキストを貼り付けると、ファイル名を自動抽出して一括してセルを新規作成します。<br>
+新規作成時は空欄のままでもＯＫです。「編集モードへ移行する」をクリックすると編集を開始します。</p>
+
+<p><textarea id="pasteform" cols="256" rows="16"></textarea></p>
+
+<h2>■ セット選択</h2>
+
+<p>編集するセットを選択してください。「▼」をクリックすると、セットの編集ボタンを表示します。</p>
+
+<script type="text/javascript">
+<!--
+(function(){
+	var i, bf = '\
+<table>\n\
+<tr>\n\
+<th>セットNo.<\/th>\n';
+	for (i = 0; i < conf.setmax; i++) bf += '<td>' + i + '<\/td>\n';
+
+	bf += '\
+<\/tr>\n\
+<tr>\n\
+<th>セル<\/th>\n\
+<td><input type="radio" name="setname" value="cel0" checked><\/td>\n';
+	for (i = 1; i < conf.setmax; i++) bf += '<td><input type="radio" name="setname" value="cel' + i + '"><\/td>\n';
+
+	bf += '\
+<\/tr>\n\
+<tr>\n\
+<th>スナップ<\/th>\n';
+	for (i = 0; i < conf.setmax; i++) bf += '<td><input type="radio" name="setname" value="snap' + i + '"><\/td>\n';
+
+	bf += '\
+<\/tr>\n\
+<\/table>\n';
+
+	document.write(bf);
+})();
+//-->
+</script>
+
+<p>
+<input type="button" value=" ▼ " onclick="$('setmenu').style.visibility = ('visible' != $('setmenu').style.visibility) ? 'visible' : 'hidden'">
+<span id="setmenu">
+<input type="button" value="コピー"   onclick="main.editSet('copy')">
+<input type="button" value="貼り付け" onclick="main.editSet('paste')">
+<input type="button" value="削除"     onclick="main.editSet('del')">
+</span>
+</p>
+
+<p id="beginedit"><input type="button" value="編集モードへ移行する" onclick="main.beginEdit()"></p>
+</div><!-- /#mainmenu -->
+
+<div id="celsbody"></div>
+<canvas id="imgpeek" width="1" height="1" style="visibility:hidden"></canvas>
+
+</div><!-- /#leftpane -->
+<div id="status"></div>
+
+<!--===== 右ペイン =====-->
+
+<div id="panel">
+<h2>■メニュー</h2>
+<p>
+<input class="button" type="button" value="メインメニュー" onclick="main.endEdit()"><br>
+<input class="button" type="button" value="ツール"         onclick="dlg.tool.open()"><br>
+<input class="button" type="button" value="移動の取消(Z)"  onclick="edit.moveUndo()"><br>
+</p>
+
+<h2>■表示切替</h2>
+<p>
+<input class="button" type="button" value="全て表示(A)"    onclick="panel.setChkAll('on')"><br>
+<input class="button" type="button" value="全て非表示(S)"  onclick="panel.setChkAll('off')"><br>
+<input class="button" type="button" value="全て反転(D)"    onclick="panel.setChkAll('rev')"><br>
+</p>
+
+<h2>■グループ化(G)</h2>
+<p>
+<label><input type="radio" name="celGroup" value="on"  id="group-on" checked onclick="panelGroupEnabled()">有効</label><br>
+<label><input type="radio" name="celGroup" value="off" id="group-off">一時無効</label><br>
+</p>
+
+<h2>■表示CelNo.(B)</h2>
+
+<div id="panelitem"></div>
+
+<div id="tooldlg">
+<input class="button" type="button" value="ロック解除"     onclick="edit.unlock()"><br>
+<input class="button" type="button" value="全てグループ化" onclick="dlg.tool.groupAll()"><br>
+<input class="button" type="button" value="編集のやり直し" onclick="dlg.tool.rewind()"><br>
+<hr>
+<input class="button" type="button" value="閉じる"         onclick="dlg.tool.close()"><br>
+</div><!-- /#tooldlg -->
+
+<div id="editdlg">
+<input class="button" type="button" value="変更(M)"        onclick="dlg.cel.open('modify', panel.openNo)"><br>
+<input class="button" type="button" value="新規作成(N)"    onclick="dlg.cel.open('create', panel.openNo +1)"><br>
+<input class="button" type="button" value="切り取り(X)"    onclick="edit.cel.cut(panel.openNo)"><br>
+<input class="button" type="button" value="コピー(C)"      onclick="edit.cel.copy(panel.openNo)"><br>
+<input class="button" type="button" value="貼り付け(V)"    onclick="edit.cel.paste(panel.openNo +1)"><br>
+<hr>
+<input class="button" type="button" value="閉じる"         onclick="dlg.edit.close()"><br>
+</div><!-- /#editdlg -->
+
+<br>
+</div><!-- /#panel -->
+
+<!--===== セル編集ダイアログ =====-->
+
+<div id="overlay">&nbsp;</div>
+
+<div id="celdlg" class="dialog">
+<p class="caption">セルの情報を入力してください</p>
+
+<dl>
+<dt title="画像ファイル名を指定します。http:// からのフルURL指定も可能です。">ファイル名</dt>
+<dd><input id="celdlg-src" type="text" value="" tabindex="1">
+<span id="celdlg-src-file" title="ファイルダイアログからファイル名を取得します。取得のみにブラウザのアップロード機能を利用します。実際にアップロードすることはありません。">
+<input id="celdlg-src-file1" type="button" value="参照">
+<input id="celdlg-src-file2" type="file" onchange="dlg.cel.getfn(this.value)">
+</span></dd>
+
+<dt title="グループ名が同じセルをグループ化します。半角英数字で指定します。グループ化したセルは同時に動かすことができます。">グループ名</dt>
+<dd><input id="celdlg-name" type="text" value="" maxlength="64" tabindex="2">
+<input type="button" value="一覧" title="現在使用しているグループ名のリストから入力できます。" onclick="dlg.name.open()"></dd>
+
+<dt title="セルを固定する場合は、固定解除に必要なクリック数を指定します。固定しない場合は空欄にします。完全に固定する場合は 1000 などの大きな数を指定します。">クリック数</dt>
+<dd><input id="celdlg-click" type="text" value="" maxlength="8" tabindex="3"></dd>
+
+<dt title="マウスポインタをセルの上に乗せた時に表示されるコメントを指定します。">コメント</dt>
+<dd><input id="celdlg-title" type="text" value="" tabindex="4"></dd>
+</dl>
+
+<p class="nav-bottom"><input type="button" value="OK" tabindex="5" onclick="dlg.cel.close('ok')">
+<input type="button" value="キャンセル" tabindex="6" onclick="dlg.cel.close()"></p>
+</div><!-- /#celdlg -->
+
+<div id="namedlg" class="dialog">
+<p class="caption">グループ名の入力</p>
+
+<p id="namedlg-list"></p>
+
+<p class="nav-bottom"><input type="button" value="OK" onclick="dlg.name.close('ok')">
+<input type="button" value="キャンセル" onclick="dlg.name.close()"></p>
+</div><!-- /#namedlg -->
+
+</body>
+</html>
