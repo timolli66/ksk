@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="robots" content="noindex,nofollow">
-<title>‚µ‚¨‚è‚Ì‚Ç‚¤‚®‚Î‚± Ver.4.00</title>
+<title>ã—ãŠã‚Šã®ã©ã†ãã°ã“ Ver.4.00</title>
 <script type="text/javascript">
 <!--
 /************************************************************************/
-/*  ‚µ‚¨‚è‚Ì‚Ç‚¤‚®‚Î‚± Ver.4.00                                         */
-/*  Copyright (C)2011.3.30 by ‚İ‚È‚İ‚¹‚¢ (http://sei.sakuraweb.com/)    */
+/*  ã—ãŠã‚Šã®ã©ã†ãã°ã“ Ver.4.00                                         */
+/*  Copyright (C)2011.3.30 by ã¿ãªã¿ã›ã„ (http://sei.sakuraweb.com/)    */
 /************************************************************************/
 var conf = {
-//----------------------------- “®ìİ’è --------------------------------
-      setmax: 5    // ƒZƒbƒgÅ‘å”
-   ,safemode: 0    // ŒİŠ·ƒ‚[ƒh‚ğg—p (0=‚µ‚È‚¢ 1=‚·‚é)
-,startMargin: 4    // ƒZƒ‹‚ÌˆÚ“®ŠJn‚Ü‚Å‚Ì—V‚Ñ”ÍˆÍ (0=‰ß‹Ver‚Æ“¯‚¶“®ì)
- ,movStatMax: 5    // ƒZƒ‹ˆÚ“®î•ñ‚ÌÅ‘å•\¦”
+//----------------------------- å‹•ä½œè¨­å®š --------------------------------
+      setmax: 5    // ã‚»ãƒƒãƒˆæœ€å¤§æ•°
+   ,safemode: 0    // äº’æ›ãƒ¢ãƒ¼ãƒ‰ã‚’ä½¿ç”¨ (0=ã—ãªã„ 1=ã™ã‚‹)
+,startMargin: 4    // ã‚»ãƒ«ã®ç§»å‹•é–‹å§‹ã¾ã§ã®éŠã³ç¯„å›² (0=éå»Verã¨åŒã˜å‹•ä½œ)
+ ,movStatMax: 5    // ã‚»ãƒ«ç§»å‹•æƒ…å ±ã®æœ€å¤§è¡¨ç¤ºæ•°
 //-----------------------------------------------------------------------
 };
 
@@ -58,11 +58,11 @@ var groupAllMode;
 var sets;
 var nowSetName;
 
-var mvcels_sv;  // ƒZƒ‹‚Ìƒhƒ‰ƒbƒO‘O‚Ì mvcels ‚ğ•Û‘¶BˆÚ“®‚ÌæÁ‚âƒL[ƒCƒxƒ“ƒg‚Åg—p
+var mvcels_sv;  // ã‚»ãƒ«ã®ãƒ‰ãƒ©ãƒƒã‚°å‰ã® mvcels ã‚’ä¿å­˜ã€‚ç§»å‹•ã®å–æ¶ˆã‚„ã‚­ãƒ¼ã‚¤ãƒ™ãƒ³ãƒˆã§ä½¿ç”¨
 var dlg;
 
 /*
- *  ‚»‚Ì‘¼‚ÌŠÖ”
+ *  ãã®ä»–ã®é–¢æ•°
  */
 function $(nm)
 {
@@ -89,7 +89,7 @@ function replaceTitle(setnm)
 
 	obj.title = obj.title.replace(/\s+\[.+/, "");
 	if (null != setnm.match(/(cel|snap)(\d+)/)) {
-		obj.title += " [ƒZƒbƒgNo." + RegExp.$2 + { cel:"(ƒZƒ‹)", snap:"(ƒXƒiƒbƒv)" }[RegExp.$1] + "]";
+		obj.title += " [ã‚»ãƒƒãƒˆNo." + RegExp.$2 + { cel:"(ã‚»ãƒ«)", snap:"(ã‚¹ãƒŠãƒƒãƒ—)" }[RegExp.$1] + "]";
 	}
 }
 
@@ -101,7 +101,7 @@ function putStatus(str)
 }
 
 /*
- *  ƒZƒ‹‚ÌƒIƒuƒWƒFƒNƒg
+ *  ã‚»ãƒ«ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
  */
 function Cel(str)
 {
@@ -141,7 +141,7 @@ Cel.prototype = {
 };
 
 /*
- *  ƒOƒ‹[ƒv‰»ƒZƒ‹‚ÌƒIƒuƒWƒFƒNƒg
+ *  ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã‚»ãƒ«ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
  */
 function Group()
 {
@@ -149,7 +149,7 @@ function Group()
 }
 
 /*
- *  ˆÚ“®ƒZƒ‹‚ÌƒIƒuƒWƒFƒNƒg
+ *  ç§»å‹•ã‚»ãƒ«ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
  */
 function MoveCels(no)
 {
@@ -182,7 +182,7 @@ function MoveCels(no)
 MoveCels.prototype = new Group();
 
 (function(obj){
-	obj.startMargin = function(x, y) {  // ˆÚ“®ŠJn‚Ì—V‚Ñ”ÍˆÍ‚ğ’²‚×‚é
+	obj.startMargin = function(x, y) {  // ç§»å‹•é–‹å§‹ã®éŠã³ç¯„å›²ã‚’èª¿ã¹ã‚‹
 		if (!this.mvfree) {
 			var range = conf.startMargin;
 			if ((range > Math.abs(x)) && (range > Math.abs(y))) return true;
@@ -193,13 +193,13 @@ MoveCels.prototype = new Group();
 })(MoveCels.prototype);
 
 /*
- *  ƒƒCƒ“ƒƒjƒ…[ˆ—
+ *  ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼å‡¦ç†
  */
 var main = new function() {
 	var copySetName;
 
 	/*
-	 *  “\‚è•t‚¯ƒf[ƒ^‚Ìo—Í
+	 *  è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã®å‡ºåŠ›
 	 */
 	function putForm() {
 		var i, bf, putSet = function(nm) {
@@ -218,7 +218,7 @@ var main = new function() {
 			} while (i < cels.length);
 		};
 
-		/*** setChange() ‘‚«o‚µ ***/
+		/*** setChange() æ›¸ãå‡ºã— ***/
 		bf = 'function setChange(no)\n{\n  switch (no) {\n';
 
 		for (i = 0; i < conf.setmax; i++) {
@@ -226,30 +226,30 @@ var main = new function() {
 			bf += '  case  ' + i + ':\n';
 
 			if (sets["cel" + i]) {
-				bf += '    startpos("cel"); // ¡ƒZƒbƒgNo.' + i + '(ƒZƒ‹)\n';
+				bf += '    startpos("cel"); // â– ã‚»ãƒƒãƒˆNo.' + i + '(ã‚»ãƒ«)\n';
 				putSet("cel" + i);
 			}
 			if (sets["snap" + i]) {
-				bf += '    startpos("snap"); // ¡ƒZƒbƒgNo.' + i + '(ƒXƒiƒbƒv)\n';
+				bf += '    startpos("snap"); // â– ã‚»ãƒƒãƒˆNo.' + i + '(ã‚¹ãƒŠãƒƒãƒ—)\n';
 				putSet("snap" + i);
 			}
 			bf += '    break;\n';
 		}
 		bf += '  default:\n    break;\n  }\n}\n\n';
 
-		/*** cel() ‘‚«o‚µ ***/
+		/*** cel() æ›¸ãå‡ºã— ***/
 		for (i = 0; i < cels.length; i++) bf += 'cel("' + cels[i].argToString() + '");\n';
 
 		$("pasteform").value = bf;
 	}
 
 	/*
-	 *  ƒZƒ‹î•ñ‚Ì•â³
+	 *  ã‚»ãƒ«æƒ…å ±ã®è£œæ­£
 	 */
 	function adjustCelInfo() {
 		var i, nm, list;
 
-		/* ƒOƒ‹[ƒv‰»ƒZƒ‹‚Ìitem[0]ˆÈŠO‚Å‚Ìclickw’è‚ÍAitem[0]‚ÖƒRƒs[‚µ‚Ä‚©‚çÁ‹‚·‚é */
+		/* ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã‚»ãƒ«ã®item[0]ä»¥å¤–ã§ã®clickæŒ‡å®šã¯ã€item[0]ã¸ã‚³ãƒ”ãƒ¼ã—ã¦ã‹ã‚‰æ¶ˆå»ã™ã‚‹ */
 		for (nm in group) {
 			list = group[nm].item;
 
@@ -263,15 +263,15 @@ var main = new function() {
 	}
 
 	/*
-	 *  ƒOƒ‹[ƒv‰»ƒZƒ‹‚ÌˆÊ’uŠÖŒW‚ªA‘SƒZƒbƒgŠÔ‚Å“¯ˆê‚É‚È‚é‚æ‚¤‚É•â³‚·‚é
-	 *  setnm c Šî€‚É‚·‚éƒZƒbƒg
+	 *  ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã‚»ãƒ«ã®ä½ç½®é–¢ä¿‚ãŒã€å…¨ã‚»ãƒƒãƒˆé–“ã§åŒä¸€ã«ãªã‚‹ã‚ˆã†ã«è£œæ­£ã™ã‚‹
+	 *  setnm â€¦ åŸºæº–ã«ã™ã‚‹ã‚»ãƒƒãƒˆ
 	 */
 	function adjustOffset(setnm) {
 		var i, snm, gnm, setwk, grpwk;
 		var offsetX = [];
 		var offsetY = [];
 
-		/*** setnm ‚ÌƒIƒtƒZƒbƒg’lZo ***/
+		/*** setnm ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆå€¤ç®—å‡º ***/
 		setwk = sets[setnm];
 
 		for (gnm in group) {
@@ -283,7 +283,7 @@ var main = new function() {
 			}
 		}
 
-		/*** setnm ˆÈŠO‚Ì‘SƒZƒbƒg‚ÌƒIƒtƒZƒbƒg’l‚ğ setnm ‚ÌƒIƒtƒZƒbƒg’l‚Æ“¯ˆê‚É‚·‚é ***/
+		/*** setnm ä»¥å¤–ã®å…¨ã‚»ãƒƒãƒˆã®ã‚ªãƒ•ã‚»ãƒƒãƒˆå€¤ã‚’ setnm ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆå€¤ã¨åŒä¸€ã«ã™ã‚‹ ***/
 		for (snm in sets) {
 			if (snm == setnm) continue;
 			setwk = sets[snm];
@@ -300,7 +300,7 @@ var main = new function() {
 	}
 
 	/*
-	 *  ‘I‘ğ’†‚ÌƒZƒbƒg–¼‚ğæ“¾
+	 *  é¸æŠä¸­ã®ã‚»ãƒƒãƒˆåã‚’å–å¾—
 	 */
 	this.getSetName = function() {
 		var i, el = document.getElementsByName("setname");
@@ -311,7 +311,7 @@ var main = new function() {
 	};
 
 	/*
-	 *  ƒZƒbƒg‚Ì•ÒW
+	 *  ã‚»ãƒƒãƒˆã®ç·¨é›†
 	 */
 	this.editSet = function(mode) {
 		var i, wk, nm = this.getSetName();
@@ -328,7 +328,7 @@ var main = new function() {
 			if (copySetName) {
 				wk = sets[copySetName];
 
-				if ((wk) && (sets[nm])) {  // ƒZƒbƒg‚ª‘¶İ‚·‚é‚ÍA—¼•û‚ÌƒZƒbƒg‚Å•\¦ó‘Ô‚ÌƒZƒ‹‚Ì‚İ‚ÉƒRƒs[
+				if ((wk) && (sets[nm])) {  // ã‚»ãƒƒãƒˆãŒå­˜åœ¨ã™ã‚‹æ™‚ã¯ã€ä¸¡æ–¹ã®ã‚»ãƒƒãƒˆã§è¡¨ç¤ºçŠ¶æ…‹ã®ã‚»ãƒ«ã®ã¿ã«ã‚³ãƒ”ãƒ¼
 					for (i = 0; i < wk.length; i++) {
 						if (sets[nm][i].v && wk[i].v) {
 							sets[nm][i].x = wk[i].x;
@@ -346,7 +346,7 @@ var main = new function() {
 	};
 
 	/*
-	 *  ƒZƒbƒg‚ÌV‹Kì¬
+	 *  ã‚»ãƒƒãƒˆã®æ–°è¦ä½œæˆ
 	 */
 	this.createSet = function(name, mode) {
 		var i, nm;
@@ -354,7 +354,7 @@ var main = new function() {
 		sets[name] = [];
 		for (i = 0; i < cels.length; i++) sets[name][i] = { x:0, y:0, v:true, l:false };
 
-		if ("DontFix" != mode) {  // V‹Kì¬‚·‚éƒZƒbƒg‚ÌƒOƒ‹[ƒv‰»ƒZƒ‹‚ÌˆÊ’uŠÖŒW‚ğ•â³‚·‚é
+		if ("DontFix" != mode) {  // æ–°è¦ä½œæˆã™ã‚‹ã‚»ãƒƒãƒˆã®ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã‚»ãƒ«ã®ä½ç½®é–¢ä¿‚ã‚’è£œæ­£ã™ã‚‹
 			for (nm in sets) {
 				if (nm == name) continue;
 				adjustOffset(nm);
@@ -364,7 +364,7 @@ var main = new function() {
 	};
 
 	/*
-	 *  •ÒWƒ‚[ƒhŠJn^I—¹
+	 *  ç·¨é›†ãƒ¢ãƒ¼ãƒ‰é–‹å§‹ï¼çµ‚äº†
 	 */
 	this.beginEdit = function() {
 		if (!edit.refresh()) return;
@@ -403,12 +403,12 @@ var main = new function() {
 };
 
 /*
- *  •ÒWƒ‚[ƒhˆ—
+ *  ç·¨é›†ãƒ¢ãƒ¼ãƒ‰å‡¦ç†
  */
 var edit = {
 	/*
-	 *  ƒZƒ‹ŠÖŒW‚ÌƒIƒuƒWƒFƒNƒg‚ÆHTML—v‘f‚Ì¶¬
-	 *  mode c true: HTML—v‘f‚Ì¶¬‚Ì‚İ
+	 *  ã‚»ãƒ«é–¢ä¿‚ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¨HTMLè¦ç´ ã®ç”Ÿæˆ
+	 *  mode â€¦ true: HTMLè¦ç´ ã®ç”Ÿæˆã®ã¿
 	 */
 	refresh: function(mode) {
 		var i, o, a, nm, bf = "";
@@ -454,7 +454,7 @@ var edit = {
 	},
 
 	/*
-	 *  ƒZƒ‹•\¦ó‘Ô‚Ì•Û‘¶^“Ç
+	 *  ã‚»ãƒ«è¡¨ç¤ºçŠ¶æ…‹ã®ä¿å­˜ï¼èª­è¾¼
 	 */
 	save: function(nm) {
 		for (var i = 0; i < cels.length; i++) {
@@ -473,7 +473,7 @@ var edit = {
 	},
 
 	/*
-	 *  ‚»‚Ì‘¼‚Ì•ÒWˆ—
+	 *  ãã®ä»–ã®ç·¨é›†å‡¦ç†
 	 */
 	unlock: function() {
 		for (var i = 0; i < cels.length; i++) sets[nowSetName][i].l = false;
@@ -496,7 +496,7 @@ var edit = {
 };
 
 /*
- *  ƒZƒ‹•ÒWˆ—
+ *  ã‚»ãƒ«ç·¨é›†å‡¦ç†
  */
 edit.cel = new function() {
 	var clip;
@@ -574,18 +574,18 @@ edit.cel = new function() {
 };
 
 /*
- *  “\‚è•t‚¯ƒf[ƒ^‚Ìæ‚è‚İ
+ *  è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã®å–ã‚Šè¾¼ã¿
  */
 var scan = new function() {
 	var setNo, setName, posNo;
 
 	/*
-	 *  “\‚è•t‚¯ƒf[ƒ^‚Ì³‹K‰»
+	 *  è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã®æ­£è¦åŒ–
 	 */
 	function adjustForm() {
 		var i, bf, list, obj = $("pasteform");
 
-		/* ’Êí‚Ì“\‚è•t‚¯ƒf[ƒ^‚Å‚Í‚È‚¢ê‡Aƒtƒ@ƒCƒ‹–¼‚ğ’Šo‚µ‚Ä“\‚è•t‚¯ƒf[ƒ^‚ğ¶¬‚·‚é */
+		/* é€šå¸¸ã®è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã§ã¯ãªã„å ´åˆã€ãƒ•ã‚¡ã‚¤ãƒ«åã‚’æŠ½å‡ºã—ã¦è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã‚’ç”Ÿæˆã™ã‚‹ */
 		if (-1 == obj.value.indexOf("setChange(")) {
 			list = obj.value.match(/(http:)*[\w\-\/\.~]+?\.(jpg|gif|png)/ig) || [];
 
@@ -597,7 +597,7 @@ var scan = new function() {
 	}
 
 	/*
-	 *  “\‚è•t‚¯ƒf[ƒ^‚©‚çŒÄ‚Ño‚³‚ê‚éæ‚è‚İ—pŠÖ”
+	 *  è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã‹ã‚‰å‘¼ã³å‡ºã•ã‚Œã‚‹å–ã‚Šè¾¼ã¿ç”¨é–¢æ•°
 	 */
 	function cel(str) {
 		cels.push(new Cel(str));
@@ -624,7 +624,7 @@ var scan = new function() {
 	}
 
 	/*
-	 *  æ‚è‚İ‚ÌÀs
+	 *  å–ã‚Šè¾¼ã¿ã®å®Ÿè¡Œ
 	 */
 	this.exec = function() {
 		cels	= null;
@@ -641,7 +641,7 @@ var scan = new function() {
 				'\nfor (setNo = 0; setNo < conf.setmax; setNo++) setChange(setNo);\n');
 		}
 		catch (ex) {
-			alert("“\‚è•t‚¯ƒf[ƒ^‚ÉŒë‚è‚ª‚ ‚é‚½‚ßÀs‚Å‚«‚Ü‚¹‚ñB\nƒf[ƒ^‚ª³‚µ‚¢‚©‚ğ‚²Šm”F‚­‚¾‚³‚¢B");
+			alert("è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ã«èª¤ã‚ŠãŒã‚ã‚‹ãŸã‚å®Ÿè¡Œã§ãã¾ã›ã‚“ã€‚\nãƒ‡ãƒ¼ã‚¿ãŒæ­£ã—ã„ã‹ã‚’ã”ç¢ºèªãã ã•ã„ã€‚");
 			return false;
 		}
 
@@ -650,7 +650,7 @@ var scan = new function() {
 };
 
 /*
- *  •ÒWƒpƒlƒ‹‚Ìˆ—
+ *  ç·¨é›†ãƒ‘ãƒãƒ«ã®å‡¦ç†
  */
 var panel = {
 	dragStyle: "",
@@ -659,22 +659,22 @@ var panel = {
 	openNo: -1,
 
 	/*
-	 *  checkbox‘€ì
+	 *  checkboxæ“ä½œ
 	 */
-	updateChk: function(no) {  // checkbox‚ğƒZƒ‹‚Ì•\¦‚É”½‰f
+	updateChk: function(no) {  // checkboxã‚’ã‚»ãƒ«ã®è¡¨ç¤ºã«åæ˜ 
 		cels[no].el.style.visibility = (this.getChk(no)) ? "visible" : "hidden";
 	},
 
-	getChk: function(no) {  // checkbox‚Ìæ“¾
+	getChk: function(no) {  // checkboxã®å–å¾—
 		return $(PREF_CHECK + no).checked;
 	},
 
-	setChk: function(no, check) {  // checkbox‚Ìİ’è
+	setChk: function(no, check) {  // checkboxã®è¨­å®š
 		var el = $(PREF_CHECK + no);
 		if (!el.disabled) el.checked = check;
 	},
 
-	setChkAll: function(mode) {  // ‘Scheckbox‚Ìİ’è
+	setChkAll: function(mode) {  // å…¨checkboxã®è¨­å®š
 		var i, ld = this.getChk, st = this.setChk, f = {
 			 on: function(n){ st(n, true); },
 			off: function(n){ st(n, false); },
@@ -688,7 +688,7 @@ var panel = {
 	},
 
 	/*
-	 *  ŠO•”‚©‚ç‚Ì’Ê’m
+	 *  å¤–éƒ¨ã‹ã‚‰ã®é€šçŸ¥
 	 */
 	state: function(mode) {
 		var i, no;
@@ -713,9 +713,9 @@ var panel = {
 	},
 
 	/*
-	 *  ƒpƒlƒ‹‚ÌON/OFF/Ä\’z
+	 *  ãƒ‘ãƒãƒ«ã®ON/OFF/å†æ§‹ç¯‰
 	 */
-	refresh: function() {  // ON & Ä\’z
+	refresh: function() {  // ON & å†æ§‹ç¯‰
 		var i, bf, el;
 
 		mvcels_sv = null;
@@ -752,8 +752,8 @@ var panel = {
 			}
 		}
 		else {
-			$("panelitem").innerHTML = '<p id="' + PREF_NAME + '0">áƒZƒ‹‚ª‚ ‚è‚Ü‚¹‚ñâ<br><br>‚±‚±‚ğƒNƒŠƒbƒN‚µ‚ÄƒZƒ‹‚ğV‹Kì¬‚µ‚Ä‚­‚¾‚³‚¢B' +
-				((window.File) ? "<br>‰æ‘œƒtƒ@ƒCƒ‹‚ğƒhƒ‰ƒbƒO‚·‚é‚±‚Æ‚à‰Â”\‚Å‚·B" : "") + '<\/p>';
+			$("panelitem").innerHTML = '<p id="' + PREF_NAME + '0">â‰ªã‚»ãƒ«ãŒã‚ã‚Šã¾ã›ã‚“â‰«<br><br>ã“ã“ã‚’ã‚¯ãƒªãƒƒã‚¯ã—ã¦ã‚»ãƒ«ã‚’æ–°è¦ä½œæˆã—ã¦ãã ã•ã„ã€‚' +
+				((window.File) ? "<br>ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«ã‚’ãƒ‰ãƒ©ãƒƒã‚°ã™ã‚‹ã“ã¨ã‚‚å¯èƒ½ã§ã™ã€‚" : "") + '<\/p>';
 
 			el = $(PREF_NAME + 0);
 			el.onclick = function(e){ dlg.cel.open('create', 0); };
@@ -770,7 +770,7 @@ var panel = {
 		var el = $("panel");
 
 		dlg.all.close();
-		$("group-on").click();  // ”ñ•\¦Œã‚Éclick()‚·‚é‚ÆƒCƒxƒ“ƒg‚ª”­¶‚µ‚È‚¢ƒuƒ‰ƒEƒU‚ª‚ ‚é‚Ì‚Åæ‚Éclick()‚·‚é
+		$("group-on").click();  // éè¡¨ç¤ºå¾Œã«click()ã™ã‚‹ã¨ã‚¤ãƒ™ãƒ³ãƒˆãŒç™ºç”Ÿã—ãªã„ãƒ–ãƒ©ã‚¦ã‚¶ãŒã‚ã‚‹ã®ã§å…ˆã«click()ã™ã‚‹
 
 		el.scrollLeft = 0;
 		el.scrollTop  = 0;
@@ -779,12 +779,12 @@ var panel = {
 };
 
 /*
- *  •ÒWƒpƒlƒ‹‚ÌƒCƒxƒ“ƒg
+ *  ç·¨é›†ãƒ‘ãƒãƒ«ã®ã‚¤ãƒ™ãƒ³ãƒˆ
  */
 
-/***** ƒŠƒXƒg‘€ì *****/
+/***** ãƒªã‚¹ãƒˆæ“ä½œ *****/
 
-function panelChecked(e)  // checkboxƒNƒŠƒbƒN
+function panelChecked(e)  // checkboxã‚¯ãƒªãƒƒã‚¯
 {
 	var i, chk = this.checked, list = cels[getNo(this, PREF_CHECK)].getItemsByName();
 
@@ -794,7 +794,7 @@ function panelChecked(e)  // checkboxƒNƒŠƒbƒN
 	}
 }
 
-function panelMouseDown(e)  // €–Ú‰Ÿ‰ºŠJn
+function panelMouseDown(e)  // é …ç›®æŠ¼ä¸‹é–‹å§‹
 {
 	with (panel) {
 		if (0 <= openNo) return;
@@ -805,7 +805,7 @@ function panelMouseDown(e)  // €–Ú‰Ÿ‰ºŠJn
 	return false;
 }
 
-function panelMouseMove(e)  // €–Úƒhƒ‰ƒbƒO
+function panelMouseMove(e)  // é …ç›®ãƒ‰ãƒ©ãƒƒã‚°
 {
 	with (panel) {
 		if (-1 == dragNo) return;
@@ -819,7 +819,7 @@ function panelMouseMove(e)  // €–Úƒhƒ‰ƒbƒO
 	}
 }
 
-function panelMouseUp(e)  // €–Ú‰Ÿ‰ºI—¹
+function panelMouseUp(e)  // é …ç›®æŠ¼ä¸‹çµ‚äº†
 {
 	with (panel) {
 		if (-1 == dragNo) return;
@@ -838,7 +838,7 @@ function panelMouseUp(e)  // €–Ú‰Ÿ‰ºI—¹
 	}
 }
 
-/***** ƒtƒ@ƒCƒ‹ƒhƒ‰ƒbƒO *****/
+/***** ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‰ãƒ©ãƒƒã‚° *****/
 
 function panelDragEnter(e)
 {
@@ -876,13 +876,13 @@ function panelDrop(e)
 	return false;
 }
 
-/***** ƒOƒ‹[ƒv‰»‚ª—LŒø‚É‚È‚Á‚½ê‡ *****/
+/***** ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ãŒæœ‰åŠ¹ã«ãªã£ãŸå ´åˆ *****/
 
 function panelGroupEnabled()
 {
 	var i, wk, nm, flag;
 
-	for (nm in group) {  // ‘S‚Ä‚ÌƒOƒ‹[ƒv‰»ƒZƒ‹‚Ì•\¦ó‘Ô‚ğ’²‚×‚é
+	for (nm in group) {  // å…¨ã¦ã®ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã‚»ãƒ«ã®è¡¨ç¤ºçŠ¶æ…‹ã‚’èª¿ã¹ã‚‹
 		wk = group[nm].item;
 
 		flag = false;
@@ -893,7 +893,7 @@ function panelGroupEnabled()
 			}
 		}
 
-		if (flag) {  // •\¦ƒZƒ‹‚ª‚P‚ÂˆÈã‚ ‚éê‡‚Í‘S‚Ä•\¦
+		if (flag) {  // è¡¨ç¤ºã‚»ãƒ«ãŒï¼‘ã¤ä»¥ä¸Šã‚ã‚‹å ´åˆã¯å…¨ã¦è¡¨ç¤º
 			for (i = 0; i < wk.length; i++) panel.setChk(wk[i].no, true);
 		}
 	}
@@ -902,7 +902,7 @@ function panelGroupEnabled()
 }
 
 /*
- *  ƒ_ƒCƒAƒƒOƒIƒuƒWƒFƒNƒg
+ *  ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
  */
 function Dialog(nm, parent)
 {
@@ -930,7 +930,7 @@ function Dialog(nm, parent)
 }
 
 /*
- *  ƒ_ƒCƒAƒƒO‚Ìˆ—
+ *  ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã®å‡¦ç†
  */
 function defineDialog()
 {
@@ -942,14 +942,14 @@ function defineDialog()
 	dlg.name = new Dialog("namedlg", dlg.cel);
 
 	/*
-	 *  ƒ‚[ƒ_ƒ‹‰»
+	 *  ãƒ¢ãƒ¼ãƒ€ãƒ«åŒ–
 	 */
 	dlg.modalize = function(mode) {
 		$("overlay").style.visibility = (mode) ? "visible" : "hidden";
 	};
 
 	/*
-	 *  ƒc[ƒ‹ƒƒjƒ…[
+	 *  ãƒ„ãƒ¼ãƒ«ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 	 */
 	dlg.tool.groupAll = function() {
 		dlg.all.close();
@@ -958,11 +958,11 @@ function defineDialog()
 
 	dlg.tool.rewind = function() {
 		dlg.all.close();
-		if (confirm("•ÒW‘O‚Ìó‘Ô‚É–ß‚µ‚Ä‚à—Ç‚¢‚Å‚·‚©H")) edit.rewind();
+		if (confirm("ç·¨é›†å‰ã®çŠ¶æ…‹ã«æˆ»ã—ã¦ã‚‚è‰¯ã„ã§ã™ã‹ï¼Ÿ")) edit.rewind();
 	};
 
 	/*
-	 *  ƒZƒ‹•ÒWƒƒjƒ…[
+	 *  ã‚»ãƒ«ç·¨é›†ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 	 */
 	dlg.edit.onopen = function(e) {
 		this.el.style.top = e.clientY + $("panel").scrollTop - this.el.offsetHeight - 16 + "px";
@@ -978,7 +978,7 @@ function defineDialog()
 	};
 
 	/*
-	 *  ƒZƒ‹î•ñ“ü—Í
+	 *  ã‚»ãƒ«æƒ…å ±å…¥åŠ›
 	 */
 	dlg.cel.onopen = function(mode, no) {
 		var a = ("modify" == mode) ? cels[no].arg : [];
@@ -993,7 +993,7 @@ function defineDialog()
 		dlg.modalize(true);
 		key.bind(key.celdlg);
 
-		setTimeout(function(){ $("celdlg-src").focus(); } ,1);  // Opera 11‚ÅƒVƒ‡[ƒgƒJƒbƒgƒL[‚Ì•¶š‚ª‘}“ü‚³‚ê‚é‚Ì‚Å’x‰„Às‚·‚é
+		setTimeout(function(){ $("celdlg-src").focus(); } ,1);  // Opera 11ã§ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã‚­ãƒ¼ã®æ–‡å­—ãŒæŒ¿å…¥ã•ã‚Œã‚‹ã®ã§é…å»¶å®Ÿè¡Œã™ã‚‹
 	};
 
 	dlg.cel.onclose = function(msg) {
@@ -1023,7 +1023,7 @@ function defineDialog()
 	};
 
 	/*
-	 *  ƒOƒ‹[ƒv–¼ƒŠƒXƒg
+	 *  ã‚°ãƒ«ãƒ¼ãƒ—åãƒªã‚¹ãƒˆ
 	 */
 	dlg.name.onopen = function() {
 		var i, bf, list = [];
@@ -1032,7 +1032,7 @@ function defineDialog()
 		list = list.sort();
 
 		bf  = '<select size="12">\n';
-		bf += '<option selected value="">===== ƒŠƒZƒbƒg =====<\/option>\n';
+		bf += '<option selected value="">===== ãƒªã‚»ãƒƒãƒˆ =====<\/option>\n';
 
 		for (i = 0; i < list.length; i++) bf += '<option value="' + list[i] + '">' + list[i] + '<\/option>\n';
 
@@ -1051,7 +1051,7 @@ function defineDialog()
 }
 
 /*
- *  ƒL[ƒCƒxƒ“ƒg
+ *  ã‚­ãƒ¼ã‚¤ãƒ™ãƒ³ãƒˆ
  */
 var key = {
 	entry: function(){ return true; },
@@ -1076,7 +1076,7 @@ key.edit = function(e, c, kc) {
 		}
 	}
 
-	if (mvcels) return true;  // ƒZƒ‹‚Ìƒhƒ‰ƒbƒO’†‚Í–³Œø‰»‚·‚é
+	if (mvcels) return true;  // ã‚»ãƒ«ã®ãƒ‰ãƒ©ãƒƒã‚°ä¸­ã¯ç„¡åŠ¹åŒ–ã™ã‚‹
 
 	if ('A' == c) panel.setChkAll('on');
 	else if ('S' == c) panel.setChkAll('off');
@@ -1124,7 +1124,7 @@ key.namedlg = function(e, c, kc) {
 };
 
 /*
- *  ƒZƒ‹‚ÌˆÚ“®ƒCƒxƒ“ƒg
+ *  ã‚»ãƒ«ã®ç§»å‹•ã‚¤ãƒ™ãƒ³ãƒˆ
  */
 function pickCel(no)
 {
@@ -1216,13 +1216,13 @@ function mouseUp(e)
 	mvcels = null;
 }
 
-function filterChg()  // IE8ˆÈ‰º‚ÌPNG‰æ‘œ“Ç‚İ‚İ¸”s‚Ì‘ã‘Ö•\¦ƒCƒxƒ“ƒg
+function filterChg()  // IE8ä»¥ä¸‹ã®PNGç”»åƒèª­ã¿è¾¼ã¿å¤±æ•—æ™‚ã®ä»£æ›¿è¡¨ç¤ºã‚¤ãƒ™ãƒ³ãƒˆ
 {
 	if (!this.filters[0].src) this.firstChild.style.visibility = "visible";
 }
 
 /*
- *  ƒŒƒCƒAƒEƒg‚Ì’²®
+ *  ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆã®èª¿æ•´
  */
 function adjustLayout()
 {
@@ -1231,18 +1231,18 @@ function adjustLayout()
 
 	if (isNaN(w = window.innerWidth))  w = (document.documentElement.clientWidth  || document.body.clientWidth);
 	if (isNaN(h = window.innerHeight)) h = (document.documentElement.clientHeight || document.body.clientHeight);
-	if (!(w && h)) return;  // IE7‚Å‹H‚É w, h ‚ª0‚Ìê‡‚ª‚ ‚é
+	if (!(w && h)) return;  // IE7ã§ç¨€ã« w, h ãŒ0ã®å ´åˆãŒã‚ã‚‹
 
 	/*
-	 *  ’·‚³‚ÆˆÊ’u‚ÌZo (IE7•W€ƒ‚[ƒh‚Å clientWidth/Height ‚ª
-	 *  width/height İ’è’¼Œã‚Éæ“¾‚Å‚«‚È‚¢‚Ì‚Å‘ã‘Ö–@‚ÅZo)
+	 *  é•·ã•ã¨ä½ç½®ã®ç®—å‡º (IE7æ¨™æº–ãƒ¢ãƒ¼ãƒ‰ã§ clientWidth/Height ãŒ
+	 *  width/height è¨­å®šç›´å¾Œã«å–å¾—ã§ããªã„ã®ã§ä»£æ›¿æ³•ã§ç®—å‡º)
 	 */
 	lpW = w - pn.offsetWidth;
-	stW = lpW - (lp.offsetWidth - lp.clientWidth) - 8;  // #status ‚Ì‰¡padding•ª‚ğŒ¸Z
+	stW = lpW - (lp.offsetWidth - lp.clientWidth) - 8;  // #status ã®æ¨ªpaddingåˆ†ã‚’æ¸›ç®—
 	stY = lp.offsetHeight - lp.clientHeight;
 
 	/*
-	 *  ’·‚³‚ÆˆÊ’u‚Ìİ’è (IE6‚Ì‚½‚ß‚Éheight‚àİ’è)
+	 *  é•·ã•ã¨ä½ç½®ã®è¨­å®š (IE6ã®ãŸã‚ã«heightã‚‚è¨­å®š)
 	 */
 	lp.style.width  = lpW + "px";
 	lp.style.height = h + "px";
@@ -1254,14 +1254,14 @@ function adjustLayout()
 }
 
 /*
- *  ƒXƒ^[ƒgƒAƒbƒv
+ *  ã‚¹ã‚¿ãƒ¼ãƒˆã‚¢ãƒƒãƒ—
  */
 window.onload = function(e)
 {
 	var pn = $("panel"), d = document.documentElement;
 
 	if (!ua) {
-		alert("‚±‚Ìƒuƒ‰ƒEƒU‚Í”ñ‘Î‰‚Ì‚½‚ßA‚µ‚¨‚è‚Ì‚Ç‚¤‚®‚Î‚±‚ğ—˜—p‚Å‚«‚Ü‚¹‚ñB");
+		alert("ã“ã®ãƒ–ãƒ©ã‚¦ã‚¶ã¯éå¯¾å¿œã®ãŸã‚ã€ã—ãŠã‚Šã®ã©ã†ãã°ã“ã‚’åˆ©ç”¨ã§ãã¾ã›ã‚“ã€‚");
 		return;
 	}
 
@@ -1274,7 +1274,7 @@ window.onload = function(e)
 	document.onmouseup = mouseUp;
 	pn.onmouseup = panelMouseUp;
 
-	/* ”ÍˆÍ‘I‘ğ‚Æƒtƒ@ƒCƒ‹ƒhƒƒbƒv‚Å‚Ìƒy[ƒWˆÚ“®‚ğ–³Œø‰» */
+	/* ç¯„å›²é¸æŠã¨ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‰ãƒ­ãƒƒãƒ—ã§ã®ãƒšãƒ¼ã‚¸ç§»å‹•ã‚’ç„¡åŠ¹åŒ– */
 	pn.onselectstart = d.ondragenter = d.ondragover = d.ondrop = function(e) { return false; };
 
 	window.onresize = adjustLayout;
@@ -1285,7 +1285,7 @@ window.onload = function(e)
 <style type="text/css">
 <!--
 /*
- *  ‹¤’ÊƒXƒ^ƒCƒ‹
+ *  å…±é€šã‚¹ã‚¿ã‚¤ãƒ«
  */
 * {
 	font-size:12px;
@@ -1326,7 +1326,7 @@ em {
 }
 
 /*
- *  ¶ƒyƒCƒ“(ƒƒCƒ“ƒƒjƒ…[)
+ *  å·¦ãƒšã‚¤ãƒ³(ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼)
  */
 #leftpane {
 	position:absolute;
@@ -1340,7 +1340,7 @@ em {
 #mainmenu {
 	background:#FFFFFF;
 	margin:16px 24px;
-	zoom:1;  /* IE7: #leftpane.clientWidth ‚ª0‚É‚È‚é‚Ì‚ğ–h~ */
+	zoom:1;  /* IE7: #leftpane.clientWidth ãŒ0ã«ãªã‚‹ã®ã‚’é˜²æ­¢ */
 }
 
 #mainmenu table {
@@ -1373,7 +1373,7 @@ em {
 }
 
 /*
- *  ¶ƒyƒCƒ“(•ÒW‰æ–Ê)
+ *  å·¦ãƒšã‚¤ãƒ³(ç·¨é›†ç”»é¢)
  */
 #celsbody img, #celsbody span {
 	cursor:pointer;
@@ -1403,7 +1403,7 @@ em {
 }
 
 /*
- *  ‰EƒyƒCƒ“(•ÒWƒpƒlƒ‹)
+ *  å³ãƒšã‚¤ãƒ³(ç·¨é›†ãƒ‘ãƒãƒ«)
  */
 #panel {
 	background:#B2C0DE;
@@ -1423,7 +1423,7 @@ em {
 	height:100%;
 }
 
-html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
+html>body #panel {  /* IE7: position:absoluteã§ãƒ‘ãƒãƒ«ãŒæ¶ˆãˆã‚‹ãŸã‚fixedã«ã™ã‚‹ */
 	*position:fixed;
 }
 
@@ -1485,7 +1485,7 @@ html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
 }
 
 /*
- *  ƒ|ƒbƒvƒAƒbƒvƒ_ƒCƒAƒƒO
+ *  ãƒãƒƒãƒ—ã‚¢ãƒƒãƒ—ãƒ€ã‚¤ã‚¢ãƒ­ã‚°
  */
 #overlay {
 	background:#001025;
@@ -1619,24 +1619,24 @@ html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
 </style>
 </head>
 <body>
-<!--===== ¶ƒyƒCƒ“ =====-->
+<!--===== å·¦ãƒšã‚¤ãƒ³ =====-->
 
 <div id="leftpane">
 <div id="mainmenu">
-<h1>‚µ‚¨‚è‚Ì‚Ç‚¤‚®‚Î‚± ƒƒCƒ“ƒƒjƒ…[</h1>
+<h1>ã—ãŠã‚Šã®ã©ã†ãã°ã“ ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼</h1>
 
-<h2>¡ “\‚è•t‚¯ƒtƒH[ƒ€</h2>
+<h2>â–  è²¼ã‚Šä»˜ã‘ãƒ•ã‚©ãƒ¼ãƒ </h2>
 
-<p>’…‚¹‘Ö‚¦ƒQ[ƒ€‚ğì¬‚·‚é‚É‚ÍA‚±‚ÌƒtƒH[ƒ€‚Ìƒf[ƒ^‚ğ‘S‚ÄƒRƒs[‚µ‚ÄAƒeƒ“ƒvƒŒ[ƒgƒtƒ@ƒCƒ‹‚É“\‚è•t‚¯‚Ä‚­‚¾‚³‚¢B<br>
-ì¬Œã‚ÉÄ•ÒW‚·‚éê‡‚ÍAƒeƒ“ƒvƒŒ[ƒgƒtƒ@ƒCƒ‹‚É“\‚è•t‚¯‚½ƒf[ƒ^‚ğ‘S‚ÄƒRƒs[‚µ‚ÄA‚±‚ÌƒtƒH[ƒ€‚É“\‚è•t‚¯‚Ä‚­‚¾‚³‚¢B<br>
-“\‚è•t‚¯ƒf[ƒ^ˆÈŠO‚ÌƒeƒLƒXƒg‚ğ“\‚è•t‚¯‚é‚ÆAƒtƒ@ƒCƒ‹–¼‚ğ©“®’Šo‚µ‚ÄˆêŠ‡‚µ‚ÄƒZƒ‹‚ğV‹Kì¬‚µ‚Ü‚·B<br>
-V‹Kì¬‚Í‹ó—“‚Ì‚Ü‚Ü‚Å‚à‚n‚j‚Å‚·Bu•ÒWƒ‚[ƒh‚ÖˆÚs‚·‚év‚ğƒNƒŠƒbƒN‚·‚é‚Æ•ÒW‚ğŠJn‚µ‚Ü‚·B</p>
+<p>ç€ã›æ›¿ãˆã‚²ãƒ¼ãƒ ã‚’ä½œæˆã™ã‚‹ã«ã¯ã€ã“ã®ãƒ•ã‚©ãƒ¼ãƒ ã®ãƒ‡ãƒ¼ã‚¿ã‚’å…¨ã¦ã‚³ãƒ”ãƒ¼ã—ã¦ã€ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã«è²¼ã‚Šä»˜ã‘ã¦ãã ã•ã„ã€‚<br>
+ä½œæˆå¾Œã«å†ç·¨é›†ã™ã‚‹å ´åˆã¯ã€ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã«è²¼ã‚Šä»˜ã‘ãŸãƒ‡ãƒ¼ã‚¿ã‚’å…¨ã¦ã‚³ãƒ”ãƒ¼ã—ã¦ã€ã“ã®ãƒ•ã‚©ãƒ¼ãƒ ã«è²¼ã‚Šä»˜ã‘ã¦ãã ã•ã„ã€‚<br>
+è²¼ã‚Šä»˜ã‘ãƒ‡ãƒ¼ã‚¿ä»¥å¤–ã®ãƒ†ã‚­ã‚¹ãƒˆã‚’è²¼ã‚Šä»˜ã‘ã‚‹ã¨ã€ãƒ•ã‚¡ã‚¤ãƒ«åã‚’è‡ªå‹•æŠ½å‡ºã—ã¦ä¸€æ‹¬ã—ã¦ã‚»ãƒ«ã‚’æ–°è¦ä½œæˆã—ã¾ã™ã€‚<br>
+æ–°è¦ä½œæˆæ™‚ã¯ç©ºæ¬„ã®ã¾ã¾ã§ã‚‚ï¼¯ï¼«ã§ã™ã€‚ã€Œç·¨é›†ãƒ¢ãƒ¼ãƒ‰ã¸ç§»è¡Œã™ã‚‹ã€ã‚’ã‚¯ãƒªãƒƒã‚¯ã™ã‚‹ã¨ç·¨é›†ã‚’é–‹å§‹ã—ã¾ã™ã€‚</p>
 
 <p><textarea id="pasteform" cols="256" rows="16"></textarea></p>
 
-<h2>¡ ƒZƒbƒg‘I‘ğ</h2>
+<h2>â–  ã‚»ãƒƒãƒˆé¸æŠ</h2>
 
-<p>•ÒW‚·‚éƒZƒbƒg‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢Bu¥v‚ğƒNƒŠƒbƒN‚·‚é‚ÆAƒZƒbƒg‚Ì•ÒWƒ{ƒ^ƒ“‚ğ•\¦‚µ‚Ü‚·B</p>
+<p>ç·¨é›†ã™ã‚‹ã‚»ãƒƒãƒˆã‚’é¸æŠã—ã¦ãã ã•ã„ã€‚ã€Œâ–¼ã€ã‚’ã‚¯ãƒªãƒƒã‚¯ã™ã‚‹ã¨ã€ã‚»ãƒƒãƒˆã®ç·¨é›†ãƒœã‚¿ãƒ³ã‚’è¡¨ç¤ºã—ã¾ã™ã€‚</p>
 
 <script type="text/javascript">
 <!--
@@ -1644,20 +1644,20 @@ html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
 	var i, bf = '\
 <table>\n\
 <tr>\n\
-<th>ƒZƒbƒgNo.<\/th>\n';
+<th>ã‚»ãƒƒãƒˆNo.<\/th>\n';
 	for (i = 0; i < conf.setmax; i++) bf += '<td>' + i + '<\/td>\n';
 
 	bf += '\
 <\/tr>\n\
 <tr>\n\
-<th>ƒZƒ‹<\/th>\n\
+<th>ã‚»ãƒ«<\/th>\n\
 <td><input type="radio" name="setname" value="cel0" checked><\/td>\n';
 	for (i = 1; i < conf.setmax; i++) bf += '<td><input type="radio" name="setname" value="cel' + i + '"><\/td>\n';
 
 	bf += '\
 <\/tr>\n\
 <tr>\n\
-<th>ƒXƒiƒbƒv<\/th>\n';
+<th>ã‚¹ãƒŠãƒƒãƒ—<\/th>\n';
 	for (i = 0; i < conf.setmax; i++) bf += '<td><input type="radio" name="setname" value="snap' + i + '"><\/td>\n';
 
 	bf += '\
@@ -1670,15 +1670,15 @@ html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
 </script>
 
 <p>
-<input type="button" value=" ¥ " onclick="$('setmenu').style.visibility = ('visible' != $('setmenu').style.visibility) ? 'visible' : 'hidden'">
+<input type="button" value=" â–¼ " onclick="$('setmenu').style.visibility = ('visible' != $('setmenu').style.visibility) ? 'visible' : 'hidden'">
 <span id="setmenu">
-<input type="button" value="ƒRƒs["   onclick="main.editSet('copy')">
-<input type="button" value="“\‚è•t‚¯" onclick="main.editSet('paste')">
-<input type="button" value="íœ"     onclick="main.editSet('del')">
+<input type="button" value="ã‚³ãƒ”ãƒ¼"   onclick="main.editSet('copy')">
+<input type="button" value="è²¼ã‚Šä»˜ã‘" onclick="main.editSet('paste')">
+<input type="button" value="å‰Šé™¤"     onclick="main.editSet('del')">
 </span>
 </p>
 
-<p id="beginedit"><input type="button" value="•ÒWƒ‚[ƒh‚ÖˆÚs‚·‚é" onclick="main.beginEdit()"></p>
+<p id="beginedit"><input type="button" value="ç·¨é›†ãƒ¢ãƒ¼ãƒ‰ã¸ç§»è¡Œã™ã‚‹" onclick="main.beginEdit()"></p>
 </div><!-- /#mainmenu -->
 
 <div id="celsbody"></div>
@@ -1687,91 +1687,91 @@ html>body #panel {  /* IE7: position:absolute‚Åƒpƒlƒ‹‚ªÁ‚¦‚é‚½‚ßfixed‚É‚·‚é */
 </div><!-- /#leftpane -->
 <div id="status"></div>
 
-<!--===== ‰EƒyƒCƒ“ =====-->
+<!--===== å³ãƒšã‚¤ãƒ³ =====-->
 
 <div id="panel">
-<h2>¡ƒƒjƒ…[</h2>
+<h2>â– ãƒ¡ãƒ‹ãƒ¥ãƒ¼</h2>
 <p>
-<input class="button" type="button" value="ƒƒCƒ“ƒƒjƒ…[" onclick="main.endEdit()"><br>
-<input class="button" type="button" value="ƒc[ƒ‹"         onclick="dlg.tool.open()"><br>
-<input class="button" type="button" value="ˆÚ“®‚ÌæÁ(Z)"  onclick="edit.moveUndo()"><br>
+<input class="button" type="button" value="ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼" onclick="main.endEdit()"><br>
+<input class="button" type="button" value="ãƒ„ãƒ¼ãƒ«"         onclick="dlg.tool.open()"><br>
+<input class="button" type="button" value="ç§»å‹•ã®å–æ¶ˆ(Z)"  onclick="edit.moveUndo()"><br>
 </p>
 
-<h2>¡•\¦Ø‘Ö</h2>
+<h2>â– è¡¨ç¤ºåˆ‡æ›¿</h2>
 <p>
-<input class="button" type="button" value="‘S‚Ä•\¦(A)"    onclick="panel.setChkAll('on')"><br>
-<input class="button" type="button" value="‘S‚Ä”ñ•\¦(S)"  onclick="panel.setChkAll('off')"><br>
-<input class="button" type="button" value="‘S‚Ä”½“](D)"    onclick="panel.setChkAll('rev')"><br>
+<input class="button" type="button" value="å…¨ã¦è¡¨ç¤º(A)"    onclick="panel.setChkAll('on')"><br>
+<input class="button" type="button" value="å…¨ã¦éè¡¨ç¤º(S)"  onclick="panel.setChkAll('off')"><br>
+<input class="button" type="button" value="å…¨ã¦åè»¢(D)"    onclick="panel.setChkAll('rev')"><br>
 </p>
 
-<h2>¡ƒOƒ‹[ƒv‰»(G)</h2>
+<h2>â– ã‚°ãƒ«ãƒ¼ãƒ—åŒ–(G)</h2>
 <p>
-<label><input type="radio" name="celGroup" value="on"  id="group-on" checked onclick="panelGroupEnabled()">—LŒø</label><br>
-<label><input type="radio" name="celGroup" value="off" id="group-off">ˆê–³Œø</label><br>
+<label><input type="radio" name="celGroup" value="on"  id="group-on" checked onclick="panelGroupEnabled()">æœ‰åŠ¹</label><br>
+<label><input type="radio" name="celGroup" value="off" id="group-off">ä¸€æ™‚ç„¡åŠ¹</label><br>
 </p>
 
-<h2>¡•\¦CelNo.(B)</h2>
+<h2>â– è¡¨ç¤ºCelNo.(B)</h2>
 
 <div id="panelitem"></div>
 
 <div id="tooldlg">
-<input class="button" type="button" value="ƒƒbƒN‰ğœ"     onclick="edit.unlock()"><br>
-<input class="button" type="button" value="‘S‚ÄƒOƒ‹[ƒv‰»" onclick="dlg.tool.groupAll()"><br>
-<input class="button" type="button" value="•ÒW‚Ì‚â‚è’¼‚µ" onclick="dlg.tool.rewind()"><br>
+<input class="button" type="button" value="ãƒ­ãƒƒã‚¯è§£é™¤"     onclick="edit.unlock()"><br>
+<input class="button" type="button" value="å…¨ã¦ã‚°ãƒ«ãƒ¼ãƒ—åŒ–" onclick="dlg.tool.groupAll()"><br>
+<input class="button" type="button" value="ç·¨é›†ã®ã‚„ã‚Šç›´ã—" onclick="dlg.tool.rewind()"><br>
 <hr>
-<input class="button" type="button" value="•Â‚¶‚é"         onclick="dlg.tool.close()"><br>
+<input class="button" type="button" value="é–‰ã˜ã‚‹"         onclick="dlg.tool.close()"><br>
 </div><!-- /#tooldlg -->
 
 <div id="editdlg">
-<input class="button" type="button" value="•ÏX(M)"        onclick="dlg.cel.open('modify', panel.openNo)"><br>
-<input class="button" type="button" value="V‹Kì¬(N)"    onclick="dlg.cel.open('create', panel.openNo +1)"><br>
-<input class="button" type="button" value="Ø‚èæ‚è(X)"    onclick="edit.cel.cut(panel.openNo)"><br>
-<input class="button" type="button" value="ƒRƒs[(C)"      onclick="edit.cel.copy(panel.openNo)"><br>
-<input class="button" type="button" value="“\‚è•t‚¯(V)"    onclick="edit.cel.paste(panel.openNo +1)"><br>
+<input class="button" type="button" value="å¤‰æ›´(M)"        onclick="dlg.cel.open('modify', panel.openNo)"><br>
+<input class="button" type="button" value="æ–°è¦ä½œæˆ(N)"    onclick="dlg.cel.open('create', panel.openNo +1)"><br>
+<input class="button" type="button" value="åˆ‡ã‚Šå–ã‚Š(X)"    onclick="edit.cel.cut(panel.openNo)"><br>
+<input class="button" type="button" value="ã‚³ãƒ”ãƒ¼(C)"      onclick="edit.cel.copy(panel.openNo)"><br>
+<input class="button" type="button" value="è²¼ã‚Šä»˜ã‘(V)"    onclick="edit.cel.paste(panel.openNo +1)"><br>
 <hr>
-<input class="button" type="button" value="•Â‚¶‚é"         onclick="dlg.edit.close()"><br>
+<input class="button" type="button" value="é–‰ã˜ã‚‹"         onclick="dlg.edit.close()"><br>
 </div><!-- /#editdlg -->
 
 <br>
 </div><!-- /#panel -->
 
-<!--===== ƒZƒ‹•ÒWƒ_ƒCƒAƒƒO =====-->
+<!--===== ã‚»ãƒ«ç·¨é›†ãƒ€ã‚¤ã‚¢ãƒ­ã‚° =====-->
 
 <div id="overlay">&nbsp;</div>
 
 <div id="celdlg" class="dialog">
-<p class="caption">ƒZƒ‹‚Ìî•ñ‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢</p>
+<p class="caption">ã‚»ãƒ«ã®æƒ…å ±ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„</p>
 
 <dl>
-<dt title="‰æ‘œƒtƒ@ƒCƒ‹–¼‚ğw’è‚µ‚Ü‚·Bhttp:// ‚©‚ç‚Ìƒtƒ‹URLw’è‚à‰Â”\‚Å‚·B">ƒtƒ@ƒCƒ‹–¼</dt>
+<dt title="ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«åã‚’æŒ‡å®šã—ã¾ã™ã€‚http:// ã‹ã‚‰ã®ãƒ•ãƒ«URLæŒ‡å®šã‚‚å¯èƒ½ã§ã™ã€‚">ãƒ•ã‚¡ã‚¤ãƒ«å</dt>
 <dd><input id="celdlg-src" type="text" value="" tabindex="1">
-<span id="celdlg-src-file" title="ƒtƒ@ƒCƒ‹ƒ_ƒCƒAƒƒO‚©‚çƒtƒ@ƒCƒ‹–¼‚ğæ“¾‚µ‚Ü‚·Bæ“¾‚Ì‚İ‚Éƒuƒ‰ƒEƒU‚ÌƒAƒbƒvƒ[ƒh‹@”\‚ğ—˜—p‚µ‚Ü‚·BÀÛ‚ÉƒAƒbƒvƒ[ƒh‚·‚é‚±‚Æ‚Í‚ ‚è‚Ü‚¹‚ñB">
-<input id="celdlg-src-file1" type="button" value="QÆ">
+<span id="celdlg-src-file" title="ãƒ•ã‚¡ã‚¤ãƒ«ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‹ã‚‰ãƒ•ã‚¡ã‚¤ãƒ«åã‚’å–å¾—ã—ã¾ã™ã€‚å–å¾—ã®ã¿ã«ãƒ–ãƒ©ã‚¦ã‚¶ã®ã‚¢ãƒƒãƒ—ãƒ­ãƒ¼ãƒ‰æ©Ÿèƒ½ã‚’åˆ©ç”¨ã—ã¾ã™ã€‚å®Ÿéš›ã«ã‚¢ãƒƒãƒ—ãƒ­ãƒ¼ãƒ‰ã™ã‚‹ã“ã¨ã¯ã‚ã‚Šã¾ã›ã‚“ã€‚">
+<input id="celdlg-src-file1" type="button" value="å‚ç…§">
 <input id="celdlg-src-file2" type="file" onchange="dlg.cel.getfn(this.value)">
 </span></dd>
 
-<dt title="ƒOƒ‹[ƒv–¼‚ª“¯‚¶ƒZƒ‹‚ğƒOƒ‹[ƒv‰»‚µ‚Ü‚·B”¼Šp‰p”š‚Åw’è‚µ‚Ü‚·BƒOƒ‹[ƒv‰»‚µ‚½ƒZƒ‹‚Í“¯‚É“®‚©‚·‚±‚Æ‚ª‚Å‚«‚Ü‚·B">ƒOƒ‹[ƒv–¼</dt>
+<dt title="ã‚°ãƒ«ãƒ¼ãƒ—åãŒåŒã˜ã‚»ãƒ«ã‚’ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã—ã¾ã™ã€‚åŠè§’è‹±æ•°å­—ã§æŒ‡å®šã—ã¾ã™ã€‚ã‚°ãƒ«ãƒ¼ãƒ—åŒ–ã—ãŸã‚»ãƒ«ã¯åŒæ™‚ã«å‹•ã‹ã™ã“ã¨ãŒã§ãã¾ã™ã€‚">ã‚°ãƒ«ãƒ¼ãƒ—å</dt>
 <dd><input id="celdlg-name" type="text" value="" maxlength="64" tabindex="2">
-<input type="button" value="ˆê——" title="Œ»İg—p‚µ‚Ä‚¢‚éƒOƒ‹[ƒv–¼‚ÌƒŠƒXƒg‚©‚ç“ü—Í‚Å‚«‚Ü‚·B" onclick="dlg.name.open()"></dd>
+<input type="button" value="ä¸€è¦§" title="ç¾åœ¨ä½¿ç”¨ã—ã¦ã„ã‚‹ã‚°ãƒ«ãƒ¼ãƒ—åã®ãƒªã‚¹ãƒˆã‹ã‚‰å…¥åŠ›ã§ãã¾ã™ã€‚" onclick="dlg.name.open()"></dd>
 
-<dt title="ƒZƒ‹‚ğŒÅ’è‚·‚éê‡‚ÍAŒÅ’è‰ğœ‚É•K—v‚ÈƒNƒŠƒbƒN”‚ğw’è‚µ‚Ü‚·BŒÅ’è‚µ‚È‚¢ê‡‚Í‹ó—“‚É‚µ‚Ü‚·BŠ®‘S‚ÉŒÅ’è‚·‚éê‡‚Í 1000 ‚È‚Ç‚Ì‘å‚«‚È”‚ğw’è‚µ‚Ü‚·B">ƒNƒŠƒbƒN”</dt>
+<dt title="ã‚»ãƒ«ã‚’å›ºå®šã™ã‚‹å ´åˆã¯ã€å›ºå®šè§£é™¤ã«å¿…è¦ãªã‚¯ãƒªãƒƒã‚¯æ•°ã‚’æŒ‡å®šã—ã¾ã™ã€‚å›ºå®šã—ãªã„å ´åˆã¯ç©ºæ¬„ã«ã—ã¾ã™ã€‚å®Œå…¨ã«å›ºå®šã™ã‚‹å ´åˆã¯ 1000 ãªã©ã®å¤§ããªæ•°ã‚’æŒ‡å®šã—ã¾ã™ã€‚">ã‚¯ãƒªãƒƒã‚¯æ•°</dt>
 <dd><input id="celdlg-click" type="text" value="" maxlength="8" tabindex="3"></dd>
 
-<dt title="ƒ}ƒEƒXƒ|ƒCƒ“ƒ^‚ğƒZƒ‹‚Ìã‚Éæ‚¹‚½‚É•\¦‚³‚ê‚éƒRƒƒ“ƒg‚ğw’è‚µ‚Ü‚·B">ƒRƒƒ“ƒg</dt>
+<dt title="ãƒã‚¦ã‚¹ãƒã‚¤ãƒ³ã‚¿ã‚’ã‚»ãƒ«ã®ä¸Šã«ä¹—ã›ãŸæ™‚ã«è¡¨ç¤ºã•ã‚Œã‚‹ã‚³ãƒ¡ãƒ³ãƒˆã‚’æŒ‡å®šã—ã¾ã™ã€‚">ã‚³ãƒ¡ãƒ³ãƒˆ</dt>
 <dd><input id="celdlg-title" type="text" value="" tabindex="4"></dd>
 </dl>
 
 <p class="nav-bottom"><input type="button" value="OK" tabindex="5" onclick="dlg.cel.close('ok')">
-<input type="button" value="ƒLƒƒƒ“ƒZƒ‹" tabindex="6" onclick="dlg.cel.close()"></p>
+<input type="button" value="ã‚­ãƒ£ãƒ³ã‚»ãƒ«" tabindex="6" onclick="dlg.cel.close()"></p>
 </div><!-- /#celdlg -->
 
 <div id="namedlg" class="dialog">
-<p class="caption">ƒOƒ‹[ƒv–¼‚Ì“ü—Í</p>
+<p class="caption">ã‚°ãƒ«ãƒ¼ãƒ—åã®å…¥åŠ›</p>
 
 <p id="namedlg-list"></p>
 
 <p class="nav-bottom"><input type="button" value="OK" onclick="dlg.name.close('ok')">
-<input type="button" value="ƒLƒƒƒ“ƒZƒ‹" onclick="dlg.name.close()"></p>
+<input type="button" value="ã‚­ãƒ£ãƒ³ã‚»ãƒ«" onclick="dlg.name.close()"></p>
 </div><!-- /#namedlg -->
 
 </body>
