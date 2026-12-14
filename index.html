@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <script src="siori.js" type="text/javascript"></script>
-<title>���������V�X�e��"siori" Ver.2.50 �e���v���[�g�t�@�C�� (�^�b�`����Ή���)</title>
+<title>きせかえシステム"siori" Ver.2.50 テンプレートファイル (タッチ操作対応版)</title>
 <style type="text/css">
 <!--
 body {
@@ -59,7 +59,7 @@ body {
 }
 
 #celsbody img {
-	-webkit-tap-highlight-color:rgba(0,0,0,0);  /* �^�b�`����p */
+	-webkit-tap-highlight-color:rgba(0,0,0,0);  /* タッチ操作用 */
 	-webkit-user-select:none;
 	-moz-user-select:none;
 	user-select:none;
@@ -69,38 +69,38 @@ body {
 </head>
 <body onload="sioriInit(); title('off'); sets.change(0)">
 
-<!-- �^�C�g����������i�ύX�^�폜�\�ł��j-->
+<!-- タイトルここから（変更／削除可能です）-->
 <div id="title" class="textbox">
-�� ���������V�X�e��"siori" Ver.2.50 ��<br><br>
-�摜��ǂݍ��ݒ��ł��c
+■ きせかえシステム"siori" Ver.2.50 ■<br><br>
+画像を読み込み中です…
 </div>
-<!-- �^�C�g�������܂� -->
+<!-- タイトルここまで -->
 
 <div id="guide">
-�����h���b�O���ē������ĂˁB<br>
-<a href="#">�O�̃y�[�W�ɖ߂�</a> /
-<a href="javascript:void(0)" onclick="changeMode(); return false" title="���������V�X�e���̓��샂�[�h��؂�ւ��܂�">���[�h�ؑ�</a>
+服をドラッグして動かしてね。<br>
+<a href="#">前のページに戻る</a> /
+<a href="javascript:void(0)" onclick="changeMode(); return false" title="きせかえシステムの動作モードを切り替えます">モード切替</a>
 </div>
 
 <div id="celsbody">
 <script type="text/javascript">
 <!--
 title('on');
-/***** ����ݒ� *****/
-conf.snapRange  = 20;    // �Z�����X�i�b�v����͈�
-conf.titleDelay = 1000;  // �^�C�g���̕\������ (1000=1�b)
+/***** 動作設定 *****/
+conf.snapRange  = 20;    // セルをスナップする範囲
+conf.titleDelay = 1000;  // タイトルの表示時間 (1000=1秒)
 
 /**************************************************************************/
-/*   �� ������̂ǂ����΂��̃t�H�[���f�[�^�������ɓ\��t���Ă������� ��   */
+/*   ↓ しおりのどうぐばこのフォームデータをここに貼り付けてください ↓   */
 /**************************************************************************/
 
 
 
 /**************************************************************************/
-/*                   �� �\��t���f�[�^�͂����܂łł� ��                   */
+/*                   ↑ 貼り付けデータはここまでです ↑                   */
 /**************************************************************************/
 
-/***** �^�b�`���� �ǉ��������� ********************************************/
+/***** タッチ処理 追加ここから ********************************************/
 
 var touch = new function() {
 	var id, scan = function(o) {
@@ -143,9 +143,9 @@ if (window.TouchEvent) sioriInit = (function(org) {
 	};
 })(sioriInit);
 
-/***** �^�b�`���� �ǉ������܂� ********************************************/
+/***** タッチ処理 追加ここまで ********************************************/
 
-function title(mode)  // �^�C�g���̕\��
+function title(mode)  // タイトルの表示
 {
 	var el;
 
@@ -161,21 +161,21 @@ function title(mode)  // �^�C�g���̕\��
 	}
 }
 
-function changeMode()  // ���[�h�ؑ�
+function changeMode()  // モード切替
 {
 	var msg = [
-		"�݊����[�h�ɐ؂�ւ��܂����H\n���삪���������ꍇ�͐؂�ւ���Ɖ��P����邱�Ƃ�����܂��B",
-		"�ʏ탂�[�h�ɐ؂�ւ��܂����H\n�\�ȏꍇ��HTML5�̋@�\�����g�p����̂ŗV�т₷���Ȃ�܂��B"
+		"互換モードに切り替えますか？\n動作がおかしい場合は切り替えると改善されることがあります。",
+		"通常モードに切り替えますか？\n可能な場合はHTML5の機能等を使用するので遊びやすくなります。"
 	][conf.safemode | 0];
 
 	if (confirm(msg)) location.href = (!conf.safemode) ? "?safe" : "?";
 }
 
-if (!ua) document.write('<p class="error textbox">��Ή��̃u���E�U�ł��B���������ŗV�Ԃɂ� IE7�ȍ~ / Mozilla Firefox �Ȃǂ�DHTML�Ή��u���E�U���K�v�ł��B<\/p>\n');
+if (!ua) document.write('<p class="error textbox">非対応のブラウザです。きせかえで遊ぶには IE7以降 / Mozilla Firefox などのDHTML対応ブラウザが必要です。<\/p>\n');
 //-->
 </script>
 <noscript>
-<p class="error textbox">JavaScript�����p�ł��܂���B���������ŗV�Ԃɂ�JavaScript��ON�ɂ��� IE7�ȍ~ / Mozilla Firefox �Ȃǂ�DHTML�Ή��u���E�U���K�v�ł��B</p>
+<p class="error textbox">JavaScriptが利用できません。きせかえで遊ぶにはJavaScriptをONにした IE7以降 / Mozilla Firefox などのDHTML対応ブラウザが必要です。</p>
 </noscript>
 </div><!-- /#celsbody -->
 
@@ -186,9 +186,9 @@ if (!ua) document.write('<p class="error textbox">��Ή��̃u���E�U�ł��B��������
 <label><input type="radio" name="setchg" value="3" onclick="sets.change(3)">3</label>
 <label><input type="radio" name="setchg" value="4" onclick="sets.change(4)">4</label>
 &nbsp;
-<input type="button" value="���Z�b�g" onclick="sets.reset('setchg')" title="�I�𒆂̃Z�b�g��������Ԃɖ߂��܂�">
+<input type="button" value="リセット" onclick="sets.reset('setchg')" title="選択中のセットを初期状態に戻します">
 </div><!-- /#set-panel -->
 
-<canvas id="imgpeek" width="1" height="1" style="visibility:hidden"></canvas><!-- �� ����canvas�^�O�͕ύX�^�폜���Ȃ��ł������� -->
+<canvas id="imgpeek" width="1" height="1" style="visibility:hidden"></canvas><!-- ← このcanvasタグは変更／削除しないでください -->
 </body>
 </html>
