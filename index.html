@@ -164,8 +164,8 @@ function title(mode)  // タイトルの表示
 function changeMode()  // モード切替
 {
 	var msg = [
-		"互換モードに切り替えますか？\n動作がおかしい場合は切り替えると改善されることがあります。",
-		"通常モードに切り替えますか？\n可能な場合はHTML5の機能等を使用するので遊びやすくなります。"
+		"互換モードに切り替えますか？\n動作がおかしい場合は切り替えると改善されることがあります。\nWould you like to switch to compatibility mode?\nIf you are experiencing issues, switching to this mode may help resolve them.",
+		"通常モードに切り替えますか？\n可能な場合はHTML5の機能等を使用するので遊びやすくなります。\nWould you like to switch to normal mode?\nThis enables features such as HTML5, making the experience smoother and easier to play."
 	][conf.safemode | 0];
 
 	if (confirm(msg)) location.href = (!conf.safemode) ? "?safe" : "?";
